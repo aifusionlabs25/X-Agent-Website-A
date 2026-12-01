@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   allowedDevOrigins: ['127.0.0.1', 'localhost'],
+  async rewrites() {
+    return [
+      {
+        source: '/tavus-benchmark',
+        destination: '/tavus-benchmark/index.html',
+      },
+      {
+        source: '/tavus-benchmark/',
+        destination: '/tavus-benchmark/index.html',
+      },
+    ];
+  },
 };
 
 export default nextConfig;

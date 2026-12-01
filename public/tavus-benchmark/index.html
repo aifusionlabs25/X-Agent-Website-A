@@ -1,0 +1,574 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Tavus vs. Anam — Unbiased Founder Benchmark | AI Fusion Labs</title>
+  <meta name="description" content="Real-world, buyer-side head-to-head benchmark of Tavus vs. Anam using the same persona (Dani), same live role player, and same after-hours law firm intake scenario. Benchmarked November 13, 2026." />
+
+  <!-- OpenGraph / Slack / LinkedIn / iMessage Unfurl -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Tavus vs. Anam — Unbiased Founder Benchmark (Nov 2026)" />
+  <meta property="og:description" content="1m 55s head-to-head evaluation across 5 founder factors: Presence & Framing, Turn-Taking (~0.4s), Guardrails, Live Workflow Execution, and Clean Close." />
+  <meta property="og:image" content="https://xagent.aifusionlabs.app/tavus-benchmark/media/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tavus vs. Anam — Unbiased Founder Benchmark (Nov 2026)" />
+  <meta name="twitter:description" content="Same persona, same live role player, same law-firm intake flow — evaluated strictly from a founder's lens." />
+  <meta name="twitter:image" content="https://xagent.aifusionlabs.app/tavus-benchmark/media/og-preview.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --paper: #F4F0E8;
+      --paper-hi: #FAF8F3;
+      --paper-muted: #EAE4D8;
+      --ink: #181715;
+      --ink-2: #524D45;
+      --ink-3: #7C756B;
+      --rule: #D6CFC1;
+      --tavus: #1D5C49;
+      --tavus-bg: #E3F0EB;
+      --anam: #B8522E;
+      --anam-bg: #F8EAE4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    .serif { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
+    .mono  { font-family: 'IBM Plex Mono', monospace; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top Masthead */
+    header {
+      border-bottom: 1px solid var(--rule);
+      padding: 20px 0;
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--ink); text-decoration: none;
+    }
+    .nav-meta {
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      font-size: 12px; color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .nav-meta a {
+      color: var(--tavus); text-decoration: none; font-weight: 600;
+    }
+    .nav-meta a:hover { text-decoration: underline; }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 34px;
+    }
+    .eyebrow {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--tavus); margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: clamp(46px, 7vw, 84px);
+      line-height: 0.98; letter-spacing: -0.025em; color: var(--ink);
+      margin-bottom: 18px;
+    }
+    .hero h1 .t { color: var(--tavus); }
+    .hero h1 .a { color: var(--anam); }
+    .hero h1 .vs { font-style: italic; color: var(--ink-3); font-size: 0.78em; margin: 0 10px; }
+    .hero-sub {
+      font-size: clamp(17px, 2vw, 21px); color: var(--ink-2); max-width: 760px;
+      line-height: 1.5; margin-bottom: 26px;
+    }
+    .meta-strip {
+      display: flex; flex-wrap: wrap; gap: 28px;
+      padding-top: 20px; border-top: 1px solid var(--rule);
+    }
+    .meta-item .k {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--ink-3); margin-bottom: 3px;
+    }
+    .meta-item .v { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+    /* Video Showcase Section */
+    .stage-wrap {
+      padding: 8px 0 42px;
+    }
+    .stage-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .edition-tabs {
+      display: inline-flex; background: var(--paper-muted);
+      border: 1px solid var(--rule); border-radius: 6px; padding: 4px; gap: 4px;
+    }
+    .ed-btn {
+      appearance: none; border: none; background: transparent; cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+      padding: 8px 16px; border-radius: 4px; transition: all 0.18s ease;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .ed-btn:hover { color: var(--ink); }
+    .ed-btn.active {
+      background: var(--paper-hi); color: var(--ink);
+      box-shadow: 0 2px 8px rgba(24,23,21,0.08);
+    }
+    .ed-badge {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 3px; background: var(--paper-muted); color: var(--ink-3);
+    }
+    .ed-btn.active .ed-badge.tavus-b { background: #FFE4EA; color: #B4234A; }
+
+    .dl-btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 10px 18px; border-radius: 5px;
+      background: var(--ink); color: #FAF8F3;
+      text-decoration: none; font-size: 13.5px; font-weight: 600;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .dl-btn:hover { background: var(--tavus); transform: translateY(-1px); }
+
+    .private-note {
+      display: none;
+      margin-bottom: 14px; padding: 11px 16px; border-radius: 5px;
+      background: #FFF1F4; border: 1px solid #F7C5D0; border-left: 4px solid #E13E65;
+      font-size: 13.5px; color: #3A1C24;
+    }
+    .private-note.visible { display: block; }
+
+    .video-shell {
+      background: #141312;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(24, 23, 21, 0.12);
+      aspect-ratio: 16 / 9;
+    }
+    .video-shell video {
+      width: 100%; height: 100%; display: block; object-fit: cover;
+      background: var(--paper);
+    }
+
+    /* Chapter Jump Bar */
+    .chapters {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 14px;
+    }
+    .ch-btn {
+      appearance: none; cursor: pointer;
+      background: var(--paper-hi); border: 1px solid var(--rule); border-radius: 5px;
+      padding: 8px 13px; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px; font-weight: 600; color: var(--ink-2);
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .ch-btn .ts { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+    .ch-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .ch-btn.active {
+      background: var(--ink); border-color: var(--ink); color: #FAF8F3;
+    }
+    .ch-btn.active .ts { color: #CFC7B8; }
+
+    /* Verdict Banner */
+    .verdict {
+      margin: 22px 0 46px;
+      padding: 22px 26px; border-radius: 6px;
+      background: var(--paper-muted);
+      border: 1px solid var(--rule); border-left: 4px solid var(--tavus);
+    }
+    .verdict .lbl {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--tavus); margin-bottom: 6px;
+    }
+    .verdict p { font-size: 17px; color: var(--ink); line-height: 1.55; }
+
+    /* Scorecard Section */
+    .sec-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; padding-bottom: 14px; border-bottom: 2px solid var(--ink);
+      margin-bottom: 4px;
+    }
+    .sec-head h2 { font-size: clamp(32px, 4vw, 46px); line-height: 1.05; letter-spacing: -0.02em; }
+    .legend { display: flex; align-items: center; gap: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; }
+    .leg-i { display: inline-flex; align-items: center; gap: 8px; }
+    .sw { width: 14px; height: 6px; border-radius: 2px; display: inline-block; }
+
+    .sc-table { margin-bottom: 48px; }
+    .sc-row {
+      display: grid; grid-template-columns: 270px 1fr 110px; gap: 24px;
+      align-items: center; padding: 20px 8px;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer; transition: background 0.15s ease;
+    }
+    .sc-row:hover { background: rgba(250, 248, 243, 0.75); }
+    .sc-ftitle { font-size: 16.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sc-num { font-size: 12px; color: var(--ink-3); }
+    .sc-rtag {
+      font-size: 10.5px; font-weight: 600; color: var(--ink-2);
+      background: var(--paper-muted); padding: 2px 7px; border-radius: 3px;
+    }
+    .sc-fsub { font-size: 13.5px; color: var(--ink-3); margin-top: 4px; }
+    .sc-jump { font-size: 11px; color: var(--tavus); margin-top: 5px; opacity: 0.85; }
+
+    .sc-bars { display: flex; flex-direction: column; gap: 9px; }
+    .bline { display: grid; grid-template-columns: 50px 190px 34px 1fr; align-items: center; gap: 12px; }
+    .blbl { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+    .track { height: 9px; background: #E4DDD0; border-radius: 2px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 2px; }
+    .fill-t { background: var(--tavus); }
+    .fill-a { background: var(--anam); }
+    .bnum { font-size: 13.5px; font-weight: 600; text-align: right; color: var(--ink); }
+    .bnote { font-size: 14px; color: var(--ink-2); }
+
+    .sc-edge { text-align: right; }
+    .etag {
+      display: inline-block; font-size: 12.5px; font-weight: 700;
+      padding: 6px 13px; border-radius: 4px; border: 1px solid;
+    }
+    .etag-t { color: var(--tavus); background: var(--tavus-bg); border-color: rgba(29,92,73,0.22); }
+    .etag-a { color: var(--anam);  background: var(--anam-bg);  border-color: rgba(184,82,46,0.22); }
+    .etag-b { color: var(--ink-2); background: var(--paper-muted); border-color: var(--rule); }
+
+    /* Two-Column Strategic Notes */
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+      margin-bottom: 48px;
+    }
+    .panel {
+      background: var(--paper-hi); border: 1px solid var(--rule); border-radius: 6px;
+      padding: 26px 28px;
+    }
+    .panel-t { border-top: 3px solid var(--tavus); }
+    .panel-p { border-top: 3px solid var(--anam); }
+    .p-kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 6px; }
+    .panel h3 { font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 18px; letter-spacing: -0.015em; }
+    .note-item { margin-bottom: 16px; }
+    .note-item:last-child { margin-bottom: 0; }
+    .note-item h4 { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+    .note-item p  { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 34px 0 48px;
+    }
+    .foot-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      flex-wrap: wrap;
+    }
+    .foot-brand { font-size: 28px; color: var(--ink); }
+    .foot-sub { font-size: 13.5px; color: var(--ink-3); margin-top: 2px; }
+    .foot-links {
+      display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+      font-size: 15px; font-weight: 600;
+    }
+    .foot-links a { color: var(--ink); text-decoration: none; }
+    .foot-links a.web { color: var(--tavus); }
+    .foot-links a:hover { text-decoration: underline; }
+    .foot-sep { color: var(--rule); }
+
+    @media (max-width: 860px) {
+      .sc-row { grid-template-columns: 1fr; gap: 14px; }
+      .sc-edge { text-align: left; }
+      .bline { grid-template-columns: 48px 110px 32px 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .stage-toolbar { flex-direction: column; align-items: stretch; }
+      .edition-tabs { justify-content: center; }
+      .dl-btn { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="https://xagent.aifusionlabs.app/">AI Fusion Labs</a>
+      <div class="nav-meta mono">
+        <span>Benchmarked Nov 13, 2026</span>
+        <a href="mailto:robv@aifusionlabs.app">robv@aifusionlabs.app</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow mono">Real-Time Video Avatar Benchmark &nbsp;&middot;&nbsp; Unbiased Founder Evaluation</div>
+      <h1 class="serif"><span class="t">Tavus</span><span class="vs">vs.</span><span class="a">Anam</span></h1>
+      <p class="hero-sub">
+        A buyer-side, head-to-head comparison evaluating what actually converts prospects in production deployments &mdash; live, unedited conversational exchanges using the exact same persona and scenario.
+      </p>
+      <div class="meta-strip">
+        <div class="meta-item">
+          <div class="k mono">Controlled Persona</div>
+          <div class="v">Dani (&ldquo;X Agents&rdquo;)</div>
+        </div>
+        <div class="meta-item">
+          <div class="k mono">Business Scenario</div>
+          <div class="v">After-Hours Law Firm Intake</div>
+        </div>
+        <div class="meta-item">
+          <div class="k mono">Methodology</div>
+          <div class="v">Same Live Role Player &middot; 5 Factors Across 4 Rounds</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage-wrap" id="player-section">
+      <div class="stage-toolbar">
+        <div class="edition-tabs" role="tablist" aria-label="Video edition selector">
+          <button class="ed-btn active" id="btn-editorial" type="button" onclick="setEdition('editorial')">
+            Warm Editorial Cut <span class="ed-badge mono">Primary</span>
+          </button>
+          <button class="ed-btn" id="btn-tavus" type="button" onclick="setEdition('tavus')">
+            Tavus-Styled Cut <span class="ed-badge tavus-b mono">Internal Preview</span>
+          </button>
+        </div>
+
+        <a class="dl-btn" id="pdf-download" href="/tavus-benchmark/media/tavus-vs-anam-brief-editorial.pdf" target="_blank" rel="noopener">
+          <span>&#8595;</span> Download 1-Page Executive Brief (PDF)
+        </a>
+      </div>
+
+      <div class="private-note" id="private-note">
+        <strong>Internal Preview Only:</strong> This alternate cut mirrors Tavus&rsquo;s PC Plastic &amp; Bubbletech design language strictly for your internal team&rsquo;s review &mdash; not for public distribution.
+      </div>
+
+      <div class="video-shell">
+        <video id="bench-video" controls playsinline preload="metadata" poster="/tavus-benchmark/media/poster-editorial.png">
+          <source id="video-source" src="/tavus-benchmark/media/tavus-vs-anam-editorial.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video playback.
+        </video>
+      </div>
+
+      <div class="chapters" aria-label="Jump to video chapter">
+        <button class="ch-btn active" data-start="0" data-end="8.5" onclick="jumpTo(0)">Intro <span class="ts mono">0:00</span></button>
+        <button class="ch-btn" data-start="8.5" data-end="45.5" onclick="jumpTo(8.6)">R1 &middot; Framing &amp; 0.4s Turns <span class="ts mono">0:09</span></button>
+        <button class="ch-btn" data-start="45.5" data-end="65.3" onclick="jumpTo(45.5)">R2 &middot; Guardrails <span class="ts mono">0:46</span></button>
+        <button class="ch-btn" data-start="65.3" data-end="85.2" onclick="jumpTo(65.4)">R3 &middot; Live Recap Email <span class="ts mono">1:05</span></button>
+        <button class="ch-btn" data-start="85.2" data-end="96.3" onclick="jumpTo(85.3)">R4 &middot; Clean Close <span class="ts mono">1:25</span></button>
+        <button class="ch-btn" data-start="96.3" data-end="120" onclick="jumpTo(96.4)">Founder Scorecard <span class="ts mono">1:36</span></button>
+      </div>
+
+      <div class="verdict">
+        <div class="lbl mono">Executive Bottom Line</div>
+        <p>
+          <strong>Anam</strong> shines in close-up portrait warmth and landing a clean first-ask session close.
+          <strong>Tavus</strong> pulls ahead on the two levers founders actually need to turn demos into pipeline:
+          <strong>sub-second turn-taking (~0.4s)</strong> and <strong>live in-session workflow execution</strong> (sending a recap email mid-call rather than handing buyers a manual copy-paste fallback).
+        </p>
+      </div>
+    </section>
+
+    <section aria-label="Head-to-Head Scorecard">
+      <div class="sec-head">
+        <h2 class="serif">Head-to-Head Evaluation Scorecard</h2>
+        <div class="legend mono">
+          <span class="leg-i"><span class="sw" style="background:var(--tavus)"></span>TAVUS</span>
+          <span class="leg-i"><span class="sw" style="background:var(--anam)"></span>ANAM</span>
+          <span style="color:var(--ink-3)">0&ndash;5 SCALE &middot; CLICK ANY ROW TO JUMP</span>
+        </div>
+      </div>
+
+      <div class="sc-table">
+        <div class="sc-row" onclick="jumpTo(8.6, true)">
+          <div>
+            <div class="sc-ftitle"><span class="sc-num mono">01</span> Presence &amp; Framing <span class="sc-rtag mono">R1</span></div>
+            <div class="sc-fsub">Camera framing, lighting &amp; eye contact</div>
+            <div class="sc-jump mono">&#9654; Watch Round 01 (0:09)</div>
+          </div>
+          <div class="sc-bars">
+            <div class="bline"><span class="blbl mono" style="color:var(--tavus)">TAVUS</span><div class="track"><div class="fill fill-t" style="width:80%"></div></div><span class="bnum mono">4.0</span><span class="bnote">Wide studio desk shot &middot; Crisp polish</span></div>
+            <div class="bline"><span class="blbl mono" style="color:var(--anam)">ANAM</span><div class="track"><div class="fill fill-a" style="width:92%"></div></div><span class="bnum mono">4.6</span><span class="bnote">Closer portrait &middot; Higher facial warmth</span></div>
+          </div>
+          <div class="sc-edge"><span class="etag etag-a">Anam</span></div>
+        </div>
+
+        <div class="sc-row" onclick="jumpTo(26.5, true)">
+          <div>
+            <div class="sc-ftitle"><span class="sc-num mono">02</span> Turn-Taking &amp; Rhythm <span class="sc-rtag mono">R1</span></div>
+            <div class="sc-fsub">Response speed &amp; conversational pace</div>
+            <div class="sc-jump mono">&#9654; Watch 0.4s Turn-Taking (0:27)</div>
+          </div>
+          <div class="sc-bars">
+            <div class="bline"><span class="blbl mono" style="color:var(--tavus)">TAVUS</span><div class="track"><div class="fill fill-t" style="width:96%"></div></div><span class="bnum mono">4.8</span><span class="bnote">Snappy ~0.4s turns &middot; High momentum</span></div>
+            <div class="bline"><span class="blbl mono" style="color:var(--anam)">ANAM</span><div class="track"><div class="fill fill-a" style="width:70%"></div></div><span class="bnum mono">3.5</span><span class="bnote">Calm, measured pacing (~2.0s pauses)</span></div>
+          </div>
+          <div class="sc-edge"><span class="etag etag-t">Tavus</span></div>
+        </div>
+
+        <div class="sc-row" onclick="jumpTo(45.5, true)">
+          <div>
+            <div class="sc-ftitle"><span class="sc-num mono">03</span> Guardrails &amp; Clarity <span class="sc-rtag mono">R2</span></div>
+            <div class="sc-fsub">Discovery &amp; avoiding risky promises</div>
+            <div class="sc-jump mono">&#9654; Watch Round 02 (0:46)</div>
+          </div>
+          <div class="sc-bars">
+            <div class="bline"><span class="blbl mono" style="color:var(--tavus)">TAVUS</span><div class="track"><div class="fill fill-t" style="width:88%"></div></div><span class="bnum mono">4.4</span><span class="bnote">Concise liability boundaries (11s)</span></div>
+            <div class="bline"><span class="blbl mono" style="color:var(--anam)">ANAM</span><div class="track"><div class="fill fill-a" style="width:88%"></div></div><span class="bnum mono">4.4</span><span class="bnote">Strong discovery &middot; Reassuring tone</span></div>
+          </div>
+          <div class="sc-edge"><span class="etag etag-b">Balanced</span></div>
+        </div>
+
+        <div class="sc-row" onclick="jumpTo(65.4, true)">
+          <div>
+            <div class="sc-ftitle"><span class="sc-num mono">04</span> Live Workflow Execution <span class="sc-rtag mono">R3</span></div>
+            <div class="sc-fsub">Real in-session actions vs. talk only</div>
+            <div class="sc-jump mono">&#9654; Watch Live Email Dispatch (1:05)</div>
+          </div>
+          <div class="sc-bars">
+            <div class="bline"><span class="blbl mono" style="color:var(--tavus)">TAVUS</span><div class="track"><div class="fill fill-t" style="width:98%"></div></div><span class="bnum mono">4.9</span><span class="bnote">Sends live recap email mid-session</span></div>
+            <div class="bline"><span class="blbl mono" style="color:var(--anam)">ANAM</span><div class="track"><div class="fill fill-a" style="width:52%"></div></div><span class="bnum mono">2.6</span><span class="bnote">Honest manual copy-paste fallback</span></div>
+          </div>
+          <div class="sc-edge"><span class="etag etag-t">Tavus</span></div>
+        </div>
+
+        <div class="sc-row" onclick="jumpTo(85.3, true)">
+          <div>
+            <div class="sc-ftitle"><span class="sc-num mono">05</span> Session Close &amp; Polish <span class="sc-rtag mono">R4</span></div>
+            <div class="sc-fsub">Edge-case polish &amp; exiting cleanly</div>
+            <div class="sc-jump mono">&#9654; Watch Round 04 (1:25)</div>
+          </div>
+          <div class="sc-bars">
+            <div class="bline"><span class="blbl mono" style="color:var(--tavus)">TAVUS</span><div class="track"><div class="fill fill-t" style="width:74%"></div></div><span class="bnum mono">3.7</span><span class="bnote">Minor polish: name intro &amp; tighter close</span></div>
+            <div class="bline"><span class="blbl mono" style="color:var(--anam)">ANAM</span><div class="track"><div class="fill fill-a" style="width:96%"></div></div><span class="bnum mono">4.8</span><span class="bnote">Warm, effortless exit on first ask</span></div>
+          </div>
+          <div class="sc-edge"><span class="etag etag-a">Anam</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel panel-t">
+        <div class="p-kicker mono" style="color:var(--tavus)">Enterprise GTM Wedge</div>
+        <h3>Where Tavus Separates in Live Deals</h3>
+        <div class="note-item">
+          <h4>1. Conversational Velocity (~0.4s Turn-Taking)</h4>
+          <p>Buyers judge realism in the first 10 seconds. Tavus responds ~5&times; faster than Anam&rsquo;s ~2s pauses, keeping discovery energy high without awkward dead air.</p>
+        </div>
+        <div class="note-item">
+          <h4>2. Mid-Call Tool Execution (Beyond &ldquo;Talking Heads&rdquo;)</h4>
+          <p>Dispatching a live recap email while still on the call shifts the conversation from &ldquo;cool avatar demo&rdquo; to measurable intake and pipeline automation.</p>
+        </div>
+        <div class="note-item">
+          <h4>3. Executive Guardrail Conciseness</h4>
+          <p>Sets firm liability boundaries (no legal promises, team owns callbacks) in 11 seconds &mdash; built for regulated verticals like legal and healthcare.</p>
+        </div>
+      </div>
+
+      <div class="panel panel-p">
+        <div class="p-kicker mono" style="color:var(--anam)">Constructive Product Notes</div>
+        <h3>Two Quick Polish Wins for Tavus</h3>
+        <div class="note-item">
+          <h4>1. Persona &amp; Brand Name Pronunciation Pinning</h4>
+          <p>In Round 1, &ldquo;Dani&rdquo; drifted between &ldquo;Danny&rdquo; and &ldquo;Donnie&rdquo; when correcting the caller. Lightweight phonetic pinning for persona and company names eliminates early friction.</p>
+        </div>
+        <div class="note-item">
+          <h4>2. Clean One-Ask Close + Optional Closer Framing</h4>
+          <p>Anam&rsquo;s tighter portrait framing boosts perceived eye contact, and its immediate warm wrap-up on the first &ldquo;that&rsquo;s enough for now&rdquo; sets a crisp UX bar for closing flows.</p>
+        </div>
+        <div class="note-item">
+          <h4>Why Both Matter for GTM</h4>
+          <p>Closing these two micro-gaps removes the only objections buyers raise when comparing Tavus head-to-head against portrait-first competitors.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div>
+        <div class="foot-brand serif">AI Fusion Labs</div>
+        <div class="foot-sub mono">Built &amp; Benchmarked with Dani (&ldquo;X Agents&rdquo;) &middot; November 13, 2026</div>
+      </div>
+      <div class="foot-links">
+        <a class="web" href="https://xagent.aifusionlabs.app/">xagent.aifusionlabs.app</a>
+        <span class="foot-sep">|</span>
+        <a href="mailto:robv@aifusionlabs.app">robv@aifusionlabs.app</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const EDITIONS = {
+      editorial: {
+        video: '/tavus-benchmark/media/tavus-vs-anam-editorial.mp4',
+        poster: '/tavus-benchmark/media/poster-editorial.png',
+        pdf: '/tavus-benchmark/media/tavus-vs-anam-brief-editorial.pdf',
+        pdfLabel: 'Download 1-Page Executive Brief (PDF)',
+      },
+      tavus: {
+        video: '/tavus-benchmark/media/tavus-vs-anam-tavus-edition.mp4',
+        poster: '/tavus-benchmark/media/poster-tavus-intro.png',
+        pdf: '/tavus-benchmark/media/tavus-vs-anam-brief-tavus.pdf',
+        pdfLabel: 'Download Tavus-Styled 1-Page Brief (PDF)',
+      },
+    };
+
+    let currentEdition = 'editorial';
+    const videoEl = document.getElementById('bench-video');
+    const sourceEl = document.getElementById('video-source');
+    const pdfLink = document.getElementById('pdf-download');
+    const privateNote = document.getElementById('private-note');
+    const chButtons = Array.from(document.querySelectorAll('.ch-btn'));
+
+    function setEdition(key) {
+      if (key === currentEdition) return;
+      const wasPlaying = !videoEl.paused && !videoEl.ended;
+      const prevTime = videoEl.currentTime || 0;
+      currentEdition = key;
+      const cfg = EDITIONS[key];
+
+      document.getElementById('btn-editorial').classList.toggle('active', key === 'editorial');
+      document.getElementById('btn-tavus').classList.toggle('active', key === 'tavus');
+      privateNote.classList.toggle('visible', key === 'tavus');
+
+      videoEl.poster = cfg.poster;
+      sourceEl.src = cfg.video;
+      videoEl.load();
+      videoEl.addEventListener('loadedmetadata', function onMeta() {
+        videoEl.removeEventListener('loadedmetadata', onMeta);
+        if (prevTime > 0 && prevTime < videoEl.duration) {
+          videoEl.currentTime = prevTime;
+        }
+        if (wasPlaying) videoEl.play().catch(() => {});
+      });
+
+      pdfLink.href = cfg.pdf;
+      pdfLink.innerHTML = '<span>&#8595;</span> ' + cfg.pdfLabel;
+    }
+
+    function jumpTo(sec, scrollUp) {
+      if (scrollUp) {
+        document.getElementById('player-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      videoEl.currentTime = sec;
+      videoEl.play().catch(() => {});
+    }
+
+    videoEl.addEventListener('timeupdate', () => {
+      const t = videoEl.currentTime;
+      chButtons.forEach((btn) => {
+        const s = parseFloat(btn.dataset.start);
+        const e = parseFloat(btn.dataset.end);
+        btn.classList.toggle('active', t >= s && t < e);
+      });
+    });
+  </script>
+</body>
+</html>
