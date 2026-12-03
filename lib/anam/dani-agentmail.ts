@@ -1,5 +1,9 @@
 import { createHash, createHmac, randomInt, randomUUID } from 'node:crypto';
 import { readAmyAgentMailProviderConfig, sendAmyEmailWithAgentMail } from '../email/amy-email-provider.ts';
+import { readResendProviderConfig, sendEmailWithResend } from '../email/resend-provider.ts';
+
+export const DANI_RESEND_DEFAULT_FROM = 'Dani from X Agents <dani@aifusionlabs.app>';
+export const DANI_RESEND_DEFAULT_REPLY_TO = 'dani@aifusionlabs.app';
 import {
     AMY_ANAM_CONTACT_TTL_SECONDS,
     createDaniAnamContactToken,
@@ -100,6 +104,11 @@ export function readDaniAnamAgentMailConfig(source: NodeJS.ProcessEnv = process.
     ).toLowerCase();
     const providerEnv = { ...source, AMY_AGENTMAIL_ADDRESS: inboxAddress };
     const providerConfig = readAmyAgentMailProviderConfig(providerEnv);
+    const resendConfig = readResendProviderConfig(source, {
+        fromEnvVar: 'DANI_RESEND_FROM_ADDRESS',
+        defaultFrom: DANI_RESEND_DEFAULT_FROM,
+        defaultReplyTo: DANI_RESEND_DEFAULT_REPLY_TO,
+    });
     const adminEmail = (envValue(source, 'DANI_ADMIN_EMAIL') || DEFAULT_INTERNAL_EMAIL).toLowerCase();
     const summaryEmail = (envValue(source, 'DANI_CALL_SUMMARY_EMAIL') || DEFAULT_INTERNAL_EMAIL).toLowerCase();
     const requestedGateOpen =
@@ -109,8 +118,10 @@ export function readDaniAnamAgentMailConfig(source: NodeJS.ProcessEnv = process.
         && inheritedFlag(source, 'DANI_ANAM_TOOLS_KILL_SWITCH', 'AMY_ANAM_TOOLS_KILL_SWITCH') === 'false'
         && inheritedFlag(source, 'DANI_ANAM_OUTBOUND_ACTIONS_ENABLED', 'AMY_ANAM_OUTBOUND_ACTIONS_ENABLED') === 'true'
         && inheritedFlag(source, 'DANI_ANAM_OUTBOUND_ACTIONS_KILL_SWITCH', 'AMY_ANAM_OUTBOUND_ACTIONS_KILL_SWITCH') === 'false';
-    const configured = provider === 'agentmail'
-        && providerConfig.configured
+    const configured = (
+        (provider === 'resend' && resendConfig.configured)
+        || (provider === 'agentmail' && providerConfig.configured)
+    )
         && spine.configured
         && daniSession.configured
         && validEmail(adminEmail)
@@ -679,11 +690,22 @@ export async function sendDaniAnamConversationFollowUp(input: {
         await Promise.allSettled(lanes
             .filter(lane => !deliveryStatus[lane])
             .map(async lane => {
-                const result = await sendAmyEmailWithAgentMail(laneMessages[lane], {
-                    ...options,
-                    env: config.providerEnv,
-                    idempotencyKey: `dani.${receiptId}.${lane}.v1`,
-                });
+                const result = config.provider === 'resend'
+                    ? await sendEmailWithResend(
+                        { ...laneMessages[lane], tags: [{ name: 'agent', value: 'dani' }, { name: 'lane', value: lane }] },
+                        {
+                            ...options,
+                            fromEnvVar: 'DANI_RESEND_FROM_ADDRESS',
+                            defaultFrom: DANI_RESEND_DEFAULT_FROM,
+                            defaultReplyTo: DANI_RESEND_DEFAULT_REPLY_TO,
+                            idempotencyKey: `dani.${receiptId}.${lane}.v1`,
+                        },
+                    )
+                    : await sendAmyEmailWithAgentMail(laneMessages[lane], {
+                        ...options,
+                        env: config.providerEnv,
+                        idempotencyKey: `dani.${receiptId}.${lane}.v1`,
+                    });
                 const stored = await redisCommand([
                     'SET', deliveryLaneKey(input.externalSessionId, lane), result.messageId, 'EX', TTL_SECONDS,
                 ], options);

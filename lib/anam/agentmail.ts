@@ -31,7 +31,7 @@ type RedisPipelineItem = {
 
 export type AmyAnamAgentMailConfig = {
     implemented: true;
-    provider: 'agentmail' | 'off' | 'unsupported';
+    provider: 'agentmail' | 'resend' | 'off' | 'unsupported';
     enabled: boolean;
     killSwitchActive: boolean;
     toolsEnabled: boolean;
@@ -54,7 +54,7 @@ type AmyAnamEmailAttemptRecord = {
     externalSessionId: string;
     status: 'pending' | 'sent' | 'failed';
     receiptId: string;
-    provider: 'agentmail';
+    provider: 'agentmail' | 'resend';
     visitorProvider: 'agentmail' | 'resend';
     attemptedAt: string;
     completedAt: string | null;
@@ -90,7 +90,7 @@ export type AmyAnamFollowUpQueueResult = {
     sent: false;
     duplicate: boolean;
     receiptId: string;
-    provider: 'agentmail';
+    provider: 'agentmail' | 'resend';
 };
 
 export type AmyAnamPostSessionDispatchResult = AmyAnamFollowUpResult
@@ -101,7 +101,7 @@ export type AmyAnamFollowUpResult = {
     sent: boolean;
     duplicate: boolean;
     receiptId: string;
-    provider: 'agentmail';
+    provider: 'agentmail' | 'resend';
     visitorProvider: 'agentmail' | 'resend';
     deliveryCount: number;
     visitorSent: boolean;
@@ -126,12 +126,15 @@ export function readAmyAnamAgentMailConfig(
     const providerName = value(source, 'AMY_EMAIL_PROVIDER').toLowerCase();
     const provider: AmyAnamAgentMailConfig['provider'] = providerName === 'agentmail'
         ? 'agentmail'
-        : providerName === 'off' || !providerName
-            ? 'off'
-            : 'unsupported';
+        : providerName === 'resend'
+            ? 'resend'
+            : providerName === 'off' || !providerName
+                ? 'off'
+                : 'unsupported';
     const providerConfig = readAmyAgentMailProviderConfig(source);
     const resendConfig = readAmyResendProviderConfig(source);
-    const visitorProviderName = value(source, 'AMY_VISITOR_EMAIL_PROVIDER').toLowerCase() || 'agentmail';
+    const visitorProviderName = value(source, 'AMY_VISITOR_EMAIL_PROVIDER').toLowerCase()
+        || (provider === 'resend' ? 'resend' : 'agentmail');
     const visitorProvider: AmyAnamAgentMailConfig['visitorProvider'] = visitorProviderName === 'agentmail'
         ? 'agentmail'
         : visitorProviderName === 'resend'
@@ -148,8 +151,12 @@ export function readAmyAnamAgentMailConfig(
     const toolsKillSwitchActive = value(source, 'AMY_ANAM_TOOLS_KILL_SWITCH') !== 'false';
     const outboundEnabled = value(source, 'AMY_ANAM_OUTBOUND_ACTIONS_ENABLED') === 'true';
     const outboundKillSwitchActive = value(source, 'AMY_ANAM_OUTBOUND_ACTIONS_KILL_SWITCH') !== 'false';
-    const configured = provider === 'agentmail'
-        && providerConfig.configured
+    const primaryConfigured = provider === 'resend'
+        ? resendConfig.configured
+        : provider === 'agentmail'
+            ? providerConfig.configured
+            : false;
+    const configured = primaryConfigured
         && visitorProviderConfigured
         && spine.configured;
     const requestedGateOpen = enabled
@@ -171,8 +178,8 @@ export function readAmyAnamAgentMailConfig(
         configured,
         requestedGateOpen,
         effectiveGateOpen: configured && requestedGateOpen && spine.gatesOpen,
-        inboxAddressConfigured: Boolean(providerConfig.inboxAddress),
-        apiKeyConfigured: providerConfig.apiKey.length >= 16,
+        inboxAddressConfigured: provider === 'resend' ? Boolean(resendConfig.fromAddress) : Boolean(providerConfig.inboxAddress),
+        apiKeyConfigured: provider === 'resend' ? resendConfig.apiKey.length >= 16 : providerConfig.apiKey.length >= 16,
         visitorProvider,
         visitorProviderConfigured,
         redisUrl: spine.redisUrl,
@@ -253,7 +260,7 @@ function parseAttempt(valueToParse: unknown): AmyAnamEmailAttemptRecord | null {
         || typeof record.externalSessionId !== 'string'
         || !['pending', 'sent', 'failed'].includes(String(record.status))
         || typeof record.receiptId !== 'string'
-        || record.provider !== 'agentmail'
+        || !['agentmail', 'resend'].includes(String(record.provider))
         || !deliveryStatusIsValid
         || record.rawEmailStored !== false
         || record.messageContentStored !== false
@@ -421,12 +428,13 @@ export async function sendAmyAnamConversationFollowUp(input: {
         .update(`amy:anam:agentmail:v1:${input.externalSessionId}`, 'utf8')
         .digest('hex')
         .slice(0, 32);
+    const activeProvider: 'agentmail' | 'resend' = config.provider === 'resend' ? 'resend' : 'agentmail';
     const pending: AmyAnamEmailAttemptRecord = {
         schemaVersion: 'amy_anam_agentmail_attempt_v1',
         externalSessionId: input.externalSessionId,
         status: 'pending',
         receiptId,
-        provider: 'agentmail',
+        provider: activeProvider,
         visitorProvider: config.visitorProvider === 'resend' ? 'resend' : 'agentmail',
         attemptedAt: now,
         completedAt: null,
@@ -501,16 +509,17 @@ export async function sendAmyAnamConversationFollowUp(input: {
             displayedArtifactView: input.displayedArtifactView,
         });
         const visitorProvider = config.visitorProvider === 'resend' ? 'resend' : 'agentmail';
+        const internalSender = activeProvider === 'resend' ? sendAmyEmailWithResend : sendAmyEmailWithAgentMail;
         const [visitorResult, adminResult, intakeResult] = await Promise.allSettled([
             (visitorProvider === 'resend' ? sendAmyEmailWithResend : sendAmyEmailWithAgentMail)(
                 { to: input.email, ...bundle.visitor },
                 { ...options, idempotencyKey: `amy.${receiptId}.visitor.v1` },
             ),
-            sendAmyEmailWithAgentMail(
+            internalSender(
                 { to: AMY_ADMIN_EMAIL, ...bundle.admin },
                 { ...options, idempotencyKey: `amy.${receiptId}.admin.v1` },
             ),
-            sendAmyEmailWithAgentMail(
+            internalSender(
                 { to: AMY_INSIGHT_INTAKE_EMAIL, ...bundle.intake },
                 { ...options, idempotencyKey: `amy.${receiptId}.intake.v1` },
             ),
@@ -548,7 +557,7 @@ export async function sendAmyAnamConversationFollowUp(input: {
             sent: true,
             duplicate: false,
             receiptId,
-            provider: 'agentmail',
+            provider: activeProvider,
             visitorProvider,
             deliveryCount: Object.values(deliveryStatus).filter(Boolean).length,
             visitorSent: true,

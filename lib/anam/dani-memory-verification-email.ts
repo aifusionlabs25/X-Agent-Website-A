@@ -1,5 +1,10 @@
 import { sendAmyEmailWithAgentMail } from '../email/amy-email-provider.ts';
-import { readDaniAnamAgentMailConfig } from './dani-agentmail.ts';
+import { sendEmailWithResend } from '../email/resend-provider.ts';
+import {
+    DANI_RESEND_DEFAULT_FROM,
+    DANI_RESEND_DEFAULT_REPLY_TO,
+    readDaniAnamAgentMailConfig,
+} from './dani-agentmail.ts';
 
 type VerificationEmailOptions = {
     env?: NodeJS.ProcessEnv;
@@ -22,7 +27,7 @@ export async function sendDaniAnamMemoryVerificationEmail(input: {
         : input.scope === 'memory_and_follow_up'
             ? 'verify your email for Dani returning memory and your post-session follow-up'
             : 'verify your email for Dani returning memory';
-    return sendAmyEmailWithAgentMail({
+    const message = {
         to: input.email,
         subject: 'Your Dani verification code',
         text: [
@@ -42,7 +47,20 @@ export async function sendDaniAnamMemoryVerificationEmail(input: {
             '<p style="color:#667085">AI Fusion Labs</p>',
             '</div>',
         ].join(''),
-    }, {
+    };
+    if (config.provider === 'resend') {
+        return sendEmailWithResend(
+            { ...message, tags: [{ name: 'agent', value: 'dani' }, { name: 'flow', value: 'otp' }] },
+            {
+                fetchImpl: options.fetchImpl,
+                env: options.env,
+                fromEnvVar: 'DANI_RESEND_FROM_ADDRESS',
+                defaultFrom: DANI_RESEND_DEFAULT_FROM,
+                defaultReplyTo: DANI_RESEND_DEFAULT_REPLY_TO,
+            },
+        );
+    }
+    return sendAmyEmailWithAgentMail(message, {
         fetchImpl: options.fetchImpl,
         env: config.providerEnv,
     });

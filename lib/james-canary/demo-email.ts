@@ -4,9 +4,12 @@ import type { Session } from './state.ts';
 import { instructionLeakageSuspected, candidateInstructionLeakageSuspected } from './speech-quality.ts';
 import { structuredBriefView } from './structured-brief.ts';
 import { buildJamesEmailTemplates } from './email-templates.ts';
+import { isAllowedAiflFromAddress } from '../email/resend-provider.ts';
 
 export const INTERNAL_DEMO_RECIPIENT = 'aifusionlabs@gmail.com';
 export const DEMO_SENDER_NAME = 'AI Fusion Labs Demo';
+export const JAMES_RESEND_DEFAULT_FROM = 'AI Fusion Labs Demo <james@aifusionlabs.app>';
+export const JAMES_RESEND_DEFAULT_REPLY_TO = 'james@aifusionlabs.app';
 type Environment = Record<string, string | undefined>;
 export type DemoAccessMode = 'one-use' | 'reusable' | 'visitor';
 export type DemoGrant = { id: string; expiresAt: number; accessMode: DemoAccessMode };
@@ -34,18 +37,41 @@ function address(value: unknown): string {
 }
 export function readDemoEmailConfig(env: Environment = process.env) {
     if (env.JAMES_DEMO_EMAIL_ENABLED !== 'true') throw new Error('Demo email is off');
-    const apiKey = env.JAMES_AGENTMAIL_API_KEY || env.AGENTMAIL_API_KEY || '';
-    const sender = address(env.JAMES_AGENTMAIL_ADDRESS);
-    const replyTo = address(env.JAMES_DEMO_REPLY_TO);
-    if (apiKey.length < 16) throw new Error('James AgentMail credentials are missing');
-    // Never reuse Amy's sender, endpoint overrides, or Knowles branding implicitly.
+    const explicitProvider = String(env.JAMES_EMAIL_PROVIDER ?? '').trim().toLowerCase();
+    const provider: 'resend' | 'agentmail' = explicitProvider === 'resend'
+        ? 'resend'
+        : explicitProvider === 'agentmail'
+            ? 'agentmail'
+            : (String(env.RESEND_API_KEY ?? '').trim().length >= 16 && !String(env.JAMES_AGENTMAIL_ADDRESS ?? '').trim())
+                ? 'resend'
+                : 'agentmail';
+    if (explicitProvider && explicitProvider !== 'resend' && explicitProvider !== 'agentmail') {
+        throw new Error('James email provider is invalid');
+    }
     const bundle = env.JAMES_DEMO_EMAIL_BUNDLE ?? 'two';
     if (bundle !== 'two' && bundle !== 'three') throw new Error('James email bundle is invalid');
     const recipientMode = env.JAMES_DEMO_EMAIL_RECIPIENT_MODE;
     if (bundle === 'three' && recipientMode !== 'owner' && recipientMode !== 'caller') {
         throw new Error('Choose the approved James demo recipient mode');
     }
-    return { apiKey, sender, replyTo, apiBaseUrl: 'https://api.agentmail.to' as const,
+    if (provider === 'resend') {
+        const apiKey = String(env.RESEND_API_KEY ?? '').trim();
+        const sender = String(env.JAMES_RESEND_FROM_ADDRESS ?? '').trim() || JAMES_RESEND_DEFAULT_FROM;
+        const replyTo = address(String(env.JAMES_DEMO_REPLY_TO ?? '').trim() || JAMES_RESEND_DEFAULT_REPLY_TO);
+        const apiBaseUrl = (String(env.RESEND_API_BASE_URL ?? '').trim() || 'https://api.resend.com').replace(/\/$/, '');
+        if (apiKey.length < 16) throw new Error('James Resend credentials are missing');
+        if (!isAllowedAiflFromAddress(sender) || !apiBaseUrl.startsWith('https://')) {
+            throw new Error('James Resend sender must use aifusionlabs.app');
+        }
+        return { provider, apiKey, sender, replyTo, apiBaseUrl,
+            ...(bundle === 'three' ? { bundle: 'three' as const, recipientMode: recipientMode as 'owner' | 'caller' } : {}) };
+    }
+    const apiKey = env.JAMES_AGENTMAIL_API_KEY || env.AGENTMAIL_API_KEY || '';
+    const sender = address(env.JAMES_AGENTMAIL_ADDRESS);
+    const replyTo = address(env.JAMES_DEMO_REPLY_TO);
+    if (apiKey.length < 16) throw new Error('James AgentMail credentials are missing');
+    // Never reuse Amy's sender, endpoint overrides, or Knowles branding implicitly.
+    return { provider, apiKey, sender, replyTo, apiBaseUrl: 'https://api.agentmail.to' as const,
         ...(bundle === 'three' ? { bundle: 'three' as const, recipientMode: recipientMode as 'owner' | 'caller' } : {}) };
 }
 export function readDemoAccessMode(env: Environment = process.env): DemoAccessMode {
@@ -107,6 +133,13 @@ export function bindDemoGrant(grant: DemoGrant, sessionId: string) {
 }
 export async function preflightDemoTransport(options: { env?: Environment; fetchImpl?: typeof fetch } = {}) {
     const config = readDemoEmailConfig(options.env);
+    if (config.provider === 'resend') {
+        if (!isAllowedAiflFromAddress(config.sender) || !config.sender.includes(DEMO_SENDER_NAME)) {
+            throw new Error('Dedicated James Resend sender must use aifusionlabs.app with display name AI Fusion Labs Demo');
+        }
+        return { provider: 'resend' as const, sender: config.sender, replyTo: config.replyTo, senderName: DEMO_SENDER_NAME, internalRecipient: INTERNAL_DEMO_RECIPIENT,
+            ...(config.bundle ? { bundle: config.bundle, recipientMode: config.recipientMode } : {}) };
+    }
     const response = await (options.fetchImpl || fetch)(`${config.apiBaseUrl}/v0/inboxes/${encodeURIComponent(config.sender)}`, {
         headers: { Authorization: `Bearer ${config.apiKey}` }, cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
@@ -115,7 +148,7 @@ export async function preflightDemoTransport(options: { env?: Environment; fetch
         || inbox?.display_name !== DEMO_SENDER_NAME) {
         throw new Error('Dedicated James inbox must exist with display name AI Fusion Labs Demo');
     }
-    return { sender: config.sender, replyTo: config.replyTo, senderName: DEMO_SENDER_NAME, internalRecipient: INTERNAL_DEMO_RECIPIENT,
+    return { provider: 'agentmail' as const, sender: config.sender, replyTo: config.replyTo, senderName: DEMO_SENDER_NAME, internalRecipient: INTERNAL_DEMO_RECIPIENT,
         ...(config.bundle ? { bundle: config.bundle, recipientMode: config.recipientMode } : {}) };
 }
 export function verifiedTranscriptAttachment(session: Session): DemoAttachment {
@@ -223,6 +256,35 @@ function demoMessagePayload(message: DemoMessage, replyTo: string) {
 export async function sendDemoMessage(message: DemoMessage, options: { env?: Environment; fetchImpl?: typeof fetch; idempotencyKey: string }) {
     const config = readDemoEmailConfig(options.env);
     if (!/^[a-z0-9-]{1,200}$/.test(options.idempotencyKey)) throw new Error('Invalid demo send identifier');
+    if (config.provider === 'resend') {
+        demoMessagePayload(message, config.replyTo);
+        const body = JSON.stringify({
+            from: config.sender,
+            to: [address(message.to)],
+            reply_to: config.replyTo,
+            subject: message.subject,
+            text: message.text,
+            html: message.html,
+            ...(message.attachments ? { attachments: message.attachments } : {}),
+            tags: [{ name: 'agent', value: 'james' }],
+        });
+        const response = await (options.fetchImpl || fetch)(`${config.apiBaseUrl}/emails`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${config.apiKey}`,
+                'Content-Type': 'application/json',
+                'Idempotency-Key': options.idempotencyKey,
+            },
+            body,
+            cache: 'no-store',
+            signal: AbortSignal.timeout(8000),
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || typeof result?.id !== 'string' || !result.id.trim()) {
+            throw new Error('No verified Resend send receipt; do not retry');
+        }
+        return { messageId: result.id.trim().slice(0, 200) };
+    }
     const response = await (options.fetchImpl || fetch)(`${config.apiBaseUrl}/v0/inboxes/${encodeURIComponent(config.sender)}/messages/send`, {
         method: 'POST', headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': options.idempotencyKey },
         body: demoMessagePayload(message, config.replyTo),

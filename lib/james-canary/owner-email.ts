@@ -2,6 +2,8 @@ import { timingSafeEqual } from 'node:crypto';
 import { brief, readiness, sha } from './state.ts';
 import type { Session } from './state.ts';
 import { readAmyAgentMailProviderConfig, sendAmyEmailWithAgentMail } from '../email/amy-email-provider.ts';
+import { readResendProviderConfig, sendEmailWithResend } from '../email/resend-provider.ts';
+import { JAMES_RESEND_DEFAULT_FROM, JAMES_RESEND_DEFAULT_REPLY_TO } from './demo-email.ts';
 
 export const OWNER_RECIPIENT='aifusionlabs@gmail.com';
 export type OwnerGrant={id:string;expiresAt:number;recipient:typeof OWNER_RECIPIENT;maxSends:1};
@@ -14,10 +16,16 @@ export function verifyOwnerGrant(token:unknown,now=Date.now(),policy=OWNER_POLIC
     if(policy.recipient!==OWNER_RECIPIENT||policy.maxSends!==1||policy.expiresAt<=now)throw new Error('Owner test authorization expired or outside scope');
     return {id:policy.id,expiresAt:policy.expiresAt,recipient:OWNER_RECIPIENT,maxSends:1};
 }
-export function emailConfiguration(){
-    const c=readAmyAgentMailProviderConfig();
+export function emailConfiguration(env:Record<string,string|undefined>=process.env){
+    const explicit=String(env.JAMES_EMAIL_PROVIDER??'').trim().toLowerCase();
+    const resend=readResendProviderConfig(env,{fromEnvVar:'JAMES_RESEND_FROM_ADDRESS',defaultFrom:JAMES_RESEND_DEFAULT_FROM,replyToEnvVar:'JAMES_DEMO_REPLY_TO',defaultReplyTo:JAMES_RESEND_DEFAULT_REPLY_TO});
+    if(explicit==='resend'||(explicit!=='agentmail'&&resend.configured)){
+        if(!resend.configured)throw new Error('Owner test Resend transport is not configured');
+        return {provider:'resend' as const,sender:resend.fromAddress,recipient:OWNER_RECIPIENT};
+    }
+    const c=readAmyAgentMailProviderConfig(env);
     if(!c.configured||c.apiBaseUrl!=='https://api.agentmail.to')throw new Error('Owner test email transport is not configured');
-    return {sender:c.inboxAddress,recipient:OWNER_RECIPIENT};
+    return {provider:'agentmail' as const,sender:c.inboxAddress,recipient:OWNER_RECIPIENT};
 }
 export function prepareOwnerMessage(s:Session){
     if(s.state!=='CLOSED'||!s.providerRelease||s.intake.handoff!=='PREPARED'||!readiness(s.intake).ready)throw new Error('Verified closed and prepared snapshot required');
@@ -29,15 +37,18 @@ export function prepareOwnerMessage(s:Session){
 }
 /** Reservation is durably saved BEFORE the single transport attempt. A crash,
  * timeout, unknown receipt, or reload cannot cause another send. */
-export async function sendPreparedOwnerTest(s:Session,deps:{save:(previous:Session,next:Session)=>Promise<void>;stamp:(previous:Session,next:Session,event:unknown)=>Session;send?:typeof sendAmyEmailWithAgentMail}){
+export async function sendPreparedOwnerTest(s:Session,deps:{save:(previous:Session,next:Session)=>Promise<void>;stamp:(previous:Session,next:Session,event:unknown)=>Session;send?:typeof sendAmyEmailWithAgentMail;env?:Record<string,string|undefined>}){
     if(!s.ownerTest||s.email)return s;
     if(s.ownerTest.expiresAt<=Date.now())throw new Error('Owner test authorization expired; no send attempted');
-    const message=prepareOwnerMessage(s);emailConfiguration();
+    const message=prepareOwnerMessage(s);const cfg=emailConfiguration(deps.env);
     const reserved=deps.stamp(s,{...structuredClone(s),email:{status:'RESERVED',snapshotHash:s.stateHash,subject:message.subject,bodyHash:sha(message.text),reservedAt:new Date().toISOString()}},{action:'owner-email-reservation',grantId:s.ownerTest.grantId,recipient:OWNER_RECIPIENT});
     await deps.save(s,reserved);
     const next=structuredClone(reserved);
     try{
-        const result=await (deps.send||sendAmyEmailWithAgentMail)(message,{idempotencyKey:'james-owner-'+s.ownerTest.grantId});
+        const defaultSend=(msg:typeof message,opts:{idempotencyKey?:string})=>cfg.provider==='resend'
+            ? sendEmailWithResend({...msg,tags:[{name:'agent',value:'james'},{name:'flow',value:'owner-test'}]},{env:deps.env,idempotencyKey:opts.idempotencyKey,fromEnvVar:'JAMES_RESEND_FROM_ADDRESS',defaultFrom:JAMES_RESEND_DEFAULT_FROM,replyToEnvVar:'JAMES_DEMO_REPLY_TO',defaultReplyTo:JAMES_RESEND_DEFAULT_REPLY_TO})
+            : sendAmyEmailWithAgentMail(msg,{env:deps.env,idempotencyKey:opts.idempotencyKey});
+        const result=await (deps.send||defaultSend)(message,{idempotencyKey:'james-owner-'+s.ownerTest.grantId});
         if(!result.sent||!result.messageId)throw new Error('Missing provider receipt');
         next.email!.status='SENT';next.email!.messageId=result.messageId;
     }catch{

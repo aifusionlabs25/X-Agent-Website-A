@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readAmyAgentMailProviderConfig, sendAmyEmailWithAgentMail } from '../email/amy-email-provider.ts';
+import { readResendProviderConfig, sendEmailWithResend } from '../email/resend-provider.ts';
 import { createAmyAnamContactToken, readAmyAnamContactToken } from './contact-token.ts';
+
+const EVAN_RESEND_DEFAULT_FROM = 'Evan at Mullins Moving Demo <evan@aifusionlabs.app>';
+const EVAN_RESEND_DEFAULT_REPLY_TO = 'evan@aifusionlabs.app';
 import { buildEvanEmailBundle, buildEvanGuestLeadBrief } from './evan-agentmail-templates.ts';
 import { extractEvanConsentedGuestLead, extractEvanGuestRecapRecipient, hasEvanRecapDecline } from './evan-guest-lead.ts';
 import { extractEvanCapture, readEvanCaptureConfig } from './evan-capture-service.ts';
@@ -54,6 +58,11 @@ export function readEvanAnamAgentMailConfig(source: NodeJS.ProcessEnv = process.
     const inboxAddress = (envValue(source, 'EVAN_AGENTMAIL_ADDRESS') || DEFAULT_INBOX).toLowerCase();
     const providerEnv = { ...source, AMY_AGENTMAIL_ADDRESS: inboxAddress };
     const providerConfig = readAmyAgentMailProviderConfig(providerEnv);
+    const resendConfig = readResendProviderConfig(source, {
+        fromEnvVar: 'EVAN_RESEND_FROM_ADDRESS',
+        defaultFrom: EVAN_RESEND_DEFAULT_FROM,
+        defaultReplyTo: EVAN_RESEND_DEFAULT_REPLY_TO,
+    });
     const requestedGateOpen =
         flag(source, 'EVAN_ANAM_AGENTMAIL_ENABLED', 'AMY_ANAM_AGENTMAIL_ENABLED') === 'true'
         && flag(source, 'EVAN_ANAM_AGENTMAIL_KILL_SWITCH', 'AMY_ANAM_AGENTMAIL_KILL_SWITCH') === 'false'
@@ -61,7 +70,10 @@ export function readEvanAnamAgentMailConfig(source: NodeJS.ProcessEnv = process.
         && flag(source, 'EVAN_ANAM_TOOLS_KILL_SWITCH', 'AMY_ANAM_TOOLS_KILL_SWITCH') === 'false'
         && flag(source, 'EVAN_ANAM_OUTBOUND_ACTIONS_ENABLED', 'AMY_ANAM_OUTBOUND_ACTIONS_ENABLED') === 'true'
         && flag(source, 'EVAN_ANAM_OUTBOUND_ACTIONS_KILL_SWITCH', 'AMY_ANAM_OUTBOUND_ACTIONS_KILL_SWITCH') === 'false';
-    const configured = provider === 'agentmail' && providerConfig.configured && spine.configured;
+    const configured = (
+        (provider === 'resend' && resendConfig.configured)
+        || (provider === 'agentmail' && providerConfig.configured)
+    ) && spine.configured;
     const adminRecipient = envValue(source, 'EVAN_MULLINS_ADMIN_EMAIL').toLowerCase();
     const salesRecipient = envValue(source, 'EVAN_MULLINS_SALES_EMAIL').toLowerCase();
     const publicDemo = envValue(source, 'EVAN_PUBLIC_DEMO_ENABLED') === 'true';
@@ -266,10 +278,22 @@ export async function sendEvanAnamConversationFollowUp(input: {
             ...capture,
             emailSource: input.emailSource,
         });
-        const providerOptions = { ...options, env: config.providerEnv };
+        const sendEvan = (msg: { to: string; subject: string; text: string; html: string }, lane: string) =>
+            config.provider === 'resend'
+                ? sendEmailWithResend(
+                    { ...msg, tags: [{ name: 'agent', value: 'evan' }, { name: 'lane', value: lane }] },
+                    {
+                        ...options,
+                        fromEnvVar: 'EVAN_RESEND_FROM_ADDRESS',
+                        defaultFrom: EVAN_RESEND_DEFAULT_FROM,
+                        defaultReplyTo: EVAN_RESEND_DEFAULT_REPLY_TO,
+                        idempotencyKey: `evan.${receiptId}.${lane}.v1`,
+                    },
+                )
+                : sendAmyEmailWithAgentMail(msg, { ...options, env: config.providerEnv });
         const [admin, sales] = await Promise.allSettled([
-            sendAmyEmailWithAgentMail({ to: config.adminEmail, ...bundle.admin }, providerOptions),
-            sendAmyEmailWithAgentMail({ to: config.salesEmail, ...bundle.sales }, providerOptions),
+            sendEvan({ to: config.adminEmail, ...bundle.admin }, 'admin'),
+            sendEvan({ to: config.salesEmail, ...bundle.sales }, 'sales'),
         ]);
         const internalNotificationsSent = admin.status === 'fulfilled' && sales.status === 'fulfilled';
         const handoffStatus = config.mullinsRecipientsConfigured && internalNotificationsSent
@@ -286,7 +310,7 @@ export async function sendEvanAnamConversationFollowUp(input: {
             emailSource: input.emailSource,
             handoffStatus,
         });
-        const visitor = await sendAmyEmailWithAgentMail({ to: config.visitorRecipientOverride ?? input.email, ...visitorBundle.visitor }, providerOptions);
+        const visitor = await sendEvan({ to: config.visitorRecipientOverride ?? input.email, ...visitorBundle.visitor }, 'visitor');
         const deliveryStatus = { visitor: true, admin: admin.status === 'fulfilled', sales: sales.status === 'fulfilled' };
         const sent: Attempt = {
             ...pending, status: 'sent', completedAt: new Date().toISOString(),
@@ -295,7 +319,8 @@ export async function sendEvanAnamConversationFollowUp(input: {
         await redisCommand(['SET', attemptKey(input.externalSessionId), JSON.stringify(sent), 'XX', 'EX', TTL], options);
         return {
             status: 'email_sent' as const, sent: true, duplicate: false, receiptId,
-            provider: 'agentmail' as const, deliveryCount: Object.values(deliveryStatus).filter(Boolean).length,
+            provider: (config.provider === 'resend' ? 'resend' : 'agentmail') as 'resend' | 'agentmail',
+            deliveryCount: Object.values(deliveryStatus).filter(Boolean).length,
             visitorSent: true, internalNotificationsSent: deliveryStatus.admin && deliveryStatus.sales,
             captureStatus: capture.captureStatus ?? 'legacy',
         };
@@ -329,7 +354,18 @@ async function sendEvanAnamGuestDemoLead(input: {
     }
     try {
         const brief = buildEvanGuestLeadBrief({ externalSessionId: input.externalSessionId, lead, turns: input.turns, ...capture });
-        const response = await sendAmyEmailWithAgentMail({ to: config.demoLeadEmail, ...brief }, { ...options, env: config.providerEnv });
+        const response = config.provider === 'resend'
+            ? await sendEmailWithResend(
+                { to: config.demoLeadEmail, ...brief, tags: [{ name: 'agent', value: 'evan' }, { name: 'lane', value: 'demo-lead' }] },
+                {
+                    ...options,
+                    fromEnvVar: 'EVAN_RESEND_FROM_ADDRESS',
+                    defaultFrom: EVAN_RESEND_DEFAULT_FROM,
+                    defaultReplyTo: EVAN_RESEND_DEFAULT_REPLY_TO,
+                    idempotencyKey: `evan.demo-lead.${receiptId}.v1`,
+                },
+            )
+            : await sendAmyEmailWithAgentMail({ to: config.demoLeadEmail, ...brief }, { ...options, env: config.providerEnv });
         const sent: DemoAttempt = { ...pending, status: 'sent', providerMessageId: response.messageId, completedAt: new Date().toISOString() };
         await redisCommand(['SET', demoAttemptKey(input.externalSessionId), JSON.stringify(sent), 'XX', 'EX', TTL], options);
         return { status: 'demo_lead_sent' as const, sent: true as const, receiptId, duplicate: false };
