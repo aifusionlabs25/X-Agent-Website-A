@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "folderName": "Dani AI Solutions Director Anam KB 2026-12-03 v6",
+  "folderName": "Dani AI Solutions Director Anam KB 2026-12-03 v7",
   "toolName": "Knowledge_Dani_AI_Solutions_Director",
-  "liveGroupId": "7ef70f1d-51d1-4579-88c8-a6b26bca9fd2",
+  "liveGroupId": "bcd63df4-dba2-4f77-91d2-f66c6ad7dab6",
   "liveToolId": "312d939d-8e3f-45f5-aab1-b2b63fb5022b",
-  "bundleSha256": "481b1e13604cb320186e9b0444ae320bd04659ce6b7e8ecd6064376102a6d0d6",
+  "bundleSha256": "cece4864bcc7a961d5def8164fc942cbde90a6135e6ae55578e6faaf040e9835",
   "documents": [
     "01_ai_fusion_labs_and_founder.md",
     "02_x_agents_and_x_factory.md",
@@ -17,8 +17,8 @@
   ],
   "documentFingerprints": {
     "01_ai_fusion_labs_and_founder.md": {
-      "bytes": 3887,
-      "sha256": "f352f635e93d5a9d11ad3dcc91dc9d3137a0b9c1e2270e2ee99675cf88c34fcc"
+      "bytes": 4256,
+      "sha256": "0c7115257e73857bc5d8776b9b664f63c5c04fc6f9df9e3da60ab248712677d5"
     },
     "02_x_agents_and_x_factory.md": {
       "bytes": 2257,
@@ -29,12 +29,12 @@
       "sha256": "e29172e6a8678ca15611da5034cb5f7d1b5c2a83859a1fab22cdf3baf6c0af2c"
     },
     "04_x_agent_roster_studio_demos.md": {
-      "bytes": 3151,
-      "sha256": "f24ca5e9f98fa3757952f70b32bc306ad54158f91472bc770cf341c55cc932fa"
+      "bytes": 3165,
+      "sha256": "da74e5b6ec4097df4a806168d94cfe2584b9bd54f991461cb85bf3e79a90afcc"
     },
     "05_founder_pilot_and_commercials.md": {
-      "bytes": 2535,
-      "sha256": "f1a0e59d71f77bdf1f0b6ae59aae8c4560ca1b5f865d6db7ff4e50125ea19d4b"
+      "bytes": 2623,
+      "sha256": "ca7a70bc19221e9df22077e1640a2e3b663cfcffc96d77a83d44e98093b5bd16"
     },
     "06_solution_fit_and_when_to_say_no.md": {
       "bytes": 1648,

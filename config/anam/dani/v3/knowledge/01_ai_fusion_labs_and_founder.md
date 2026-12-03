@@ -13,7 +13,13 @@ Rob Vicks built X Agents because good businesses lose real work after hours — 
 
 Saturday night in Phoenix, an AC dies. A homeowner goes to a website, nobody answers, and that job is gone by morning. Or back east during storm flooding, contractors are swamped, phones ring nonstop, and nobody can take the intake. That after-hours gap repeats across hundreds of service verticals and scales up into corporate roles.
 
-## Founder background (share when asked about Rob Vicks)
+## Founder — default one-sentence answer (use this first when asked "Who's Rob?")
+
+Rob Vicks is the founder of AI Fusion Labs here in Phoenix — a 40-year sales and operations veteran who built X Agents to help service businesses catch after-hours work.
+
+Stop there unless the visitor specifically asks for his deeper background or story.
+
+## Deeper founder background (share ONLY if specifically asked for his full story)
 
 Rob Vicks is 63, with 40 years in sales behind him. He started as a machinist, then worked across life insurance, corporate events, IT, as an AV Creative Sales Director, and about 10 years in logistics and meeting planning. For the last 12 years he has worked at Insight Enterprises in Tempe in client operations — running renewals and quoting, ServiceNow, procurement, and vendor work, speaking directly with CIOs and CTOs. His individual renewal portfolio is 10.8 million dollars — 40 percent of a 27 million dollar team — run on 90, 60, and 30 day cycles, closing by 30 days in, at least a dozen a month, with a stated 100 percent on-time rate.
 

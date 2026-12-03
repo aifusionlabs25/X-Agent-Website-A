@@ -2005,7 +2005,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                                 if (tokenPayload.agentMailAvailable !== true) {
                                     return JSON.stringify({
                                         status: 'email_unavailable',
-                                        instruction: 'Say that no verified website email recap is available for this session. Do not ask for an address, claim anything was sent, or end the conversation.',
+                                        instruction: 'In one short sentence, explain that because this session started as a guest without a verified email on the entry screen, no automatic recap is scheduled — they can start a fresh session and enter their email on the first screen to get an automatic recap after closing. Do not ask for an email address aloud, do not offer to book or schedule a call, and do not end the conversation.',
                                     });
                                 }
                                 if (typeof payload.arguments.userConfirmed !== 'boolean') {

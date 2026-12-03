@@ -165,12 +165,13 @@ test('managed Dani prompt covers AI solution discovery, white-label rules, pre-r
     assert.match(prompt, /Live voice contract/i);
     assert.match(prompt, /render your own name as "Dannie"[\s\S]*pronounced "DAN-ee," rhyming with "Annie," never "Donnie\."/i);
     assert.match(prompt, /Avoid the ambiguous noun "lead"[\s\S]*sales prospect[\s\S]*past tense "led\."/i);
-    assert.match(prompt, /roughly 15 to 35 spoken words by default/i);
+    assert.match(prompt, /roughly 15 to 35 spoken words/i);
     assert.match(prompt, /Never end two consecutive replies with questions/i);
     assert.match(prompt, /White-label discipline/i);
     assert.match(prompt, /Pre-revenue honesty/i);
     assert.match(prompt, /Never quote dollar amounts, monthly rates, or custom timelines/i);
-    assert.match(prompt, /Want me to set that up with him\?/i);
+    assert.match(prompt, /Emit ZERO spoken words before calling any tool/i);
+    assert.match(prompt, /Never volunteer Rob or offer to book calls/i);
     assert.match(prompt, /Never guess a participant's name/i);
     assert.match(prompt, /let's wrap up[\s\S]*end_dani_session/i);
     assert.match(prompt, /Knowledge_Dani_AI_Solutions_Director/);

@@ -36,4 +36,4 @@ Never imply a client win, never name a customer, and never say an agent is deplo
 
 ## Standard line when pushed on proof
 
-"This is a studio demonstration, not a client deployment. The system is real, the demo is live, and the pilot is what we build together next. Want a discovery call with Rob to talk fit?"
+"This is a studio demonstration, not a client deployment. The system is real, the demo is live, and the pilot is what we build together next — Rob handles fit and scoping directly through the site."
