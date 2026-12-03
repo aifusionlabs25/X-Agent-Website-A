@@ -72,8 +72,8 @@ export const AMY_CARA4_FORBIDDEN_TOOL_NAMES = [
 ] as const;
 
 export const DANI_EXPECTED_NAME = 'Dani AI Solutions Director';
-export const DANI_EXPECTED_AVATAR_ID = '58b045b9-ac1d-4ddf-af14-18972618c57b';
-export const DANI_EXPECTED_VOICE_ID = '90a1acd3-4fc0-11f1-84b0-52bacf74fa75';
+export const DANI_EXPECTED_AVATAR_ID = '3181f2a3-a69e-46fa-84a2-ac60ed0cd21a';
+export const DANI_EXPECTED_VOICE_ID = '8cc80a30-4fc0-11f1-84b0-52bacf74fa75';
 export const DANI_EXPECTED_LLM_ID = '65421f1c-c7de-4bc4-ac27-d171c16ef41f';
 export const DANI_EXPECTED_PROMPT_SHA256 = '38f61e1196dbf99cb52933fe053949a5a741217f7727cd38db10616674fb9210';
 export const DANI_MINIMUM_PUBLISHED_AT = '2026-08-11T01:53:25.024Z';

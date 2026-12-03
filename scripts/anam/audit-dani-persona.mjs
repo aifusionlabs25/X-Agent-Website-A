@@ -6,9 +6,9 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3
 const PINNED_TARGET_IDENTITY = Object.freeze({
     id: '120cf627-59a6-4a35-8e70-97959a89a4da',
     name: 'Dani AI Solutions Director',
-    avatarId: '58b045b9-ac1d-4ddf-af14-18972618c57b',
-    avatarModel: 'cara-4-latest',
-    voiceId: '90a1acd3-4fc0-11f1-84b0-52bacf74fa75',
+    avatarId: '3181f2a3-a69e-46fa-84a2-ac60ed0cd21a',
+    avatarModel: 'cara-4.1-express',
+    voiceId: '8cc80a30-4fc0-11f1-84b0-52bacf74fa75',
     llmId: '65421f1c-c7de-4bc4-ac27-d171c16ef41f',
 });
 const allowExtraDocs = process.argv.includes('--allow-extra-docs');
