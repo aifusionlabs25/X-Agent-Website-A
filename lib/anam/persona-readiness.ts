@@ -305,7 +305,7 @@ export function inspectEvanPersonaReadiness(
         && publishedAtMs >= Date.parse(EVAN_MINIMUM_PUBLISHED_AT);
     const sessionDataRetentionConfigured = persona.zeroDataRetention === false;
     const anamTranscriptionPipelineConfigured = persona.enableAudioPassthrough === false;
-    const cara4AvatarConfigured = persona.avatarModel === 'cara-4.1-express' || persona.avatarModel === 'cara-4';
+    const cara4AvatarConfigured = typeof persona.avatarModel === 'string' && /^cara-4(?:$|[.-])/.test(persona.avatarModel);
     const avatarIdMatches = avatarIdFromPersona(persona) === EVAN_EXPECTED_AVATAR_ID;
     const voiceIdMatches = voiceIdFromPersona(persona) === EVAN_EXPECTED_VOICE_ID;
     const llmIdMatches = llmIdFromPersona(persona) === EVAN_EXPECTED_LLM_ID;
@@ -385,7 +385,7 @@ export function inspectDaniPersonaReadiness(
     const publishedAtMs = typeof persona.publishedAt === 'string'
         ? Date.parse(persona.publishedAt)
         : Number.NaN;
-    const cara4AvatarConfigured = persona.avatarModel === 'cara-4.1-express' || persona.avatarModel === 'cara-4';
+    const cara4AvatarConfigured = typeof persona.avatarModel === 'string' && /^cara-4(?:$|[.-])/.test(persona.avatarModel);
     const avatarIdMatches = avatarIdFromPersona(persona) === DANI_EXPECTED_AVATAR_ID;
     const voiceIdMatches = voiceIdFromPersona(persona) === DANI_EXPECTED_VOICE_ID;
     const llmIdMatches = llmIdFromPersona(persona) === DANI_EXPECTED_LLM_ID;
