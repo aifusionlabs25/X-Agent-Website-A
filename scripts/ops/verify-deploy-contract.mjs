@@ -226,7 +226,15 @@ if (!daniPromotionEnabled) {
 }
 
 const emailProvider = value('AMY_EMAIL_PROVIDER');
-if (emailProvider === 'agentmail') {
+if (emailProvider === 'resend') {
+    requireValue('RESEND_API_KEY', 16);
+    requireExact('AMY_ANAM_AGENTMAIL_ENABLED', 'true');
+    requireExact('AMY_ANAM_AGENTMAIL_KILL_SWITCH', 'false');
+    requireExact('AMY_ANAM_TOOLS_ENABLED', 'true');
+    requireExact('AMY_ANAM_TOOLS_KILL_SWITCH', 'false');
+    requireExact('AMY_ANAM_OUTBOUND_ACTIONS_ENABLED', 'true');
+    requireExact('AMY_ANAM_OUTBOUND_ACTIONS_KILL_SWITCH', 'false');
+} else if (emailProvider === 'agentmail') {
     requireExact('AMY_AGENTMAIL_ADDRESS', 'amy-insight@agentmail.to');
     requireValue('AGENTMAIL_API_KEY', 16);
     requireExact('AMY_ANAM_AGENTMAIL_ENABLED', 'true');
@@ -237,12 +245,19 @@ if (emailProvider === 'agentmail') {
     requireExact('AMY_ANAM_OUTBOUND_ACTIONS_KILL_SWITCH', 'false');
 }
 
-const daniEmailProvider = requireExact('DANI_EMAIL_PROVIDER', 'agentmail');
-if (daniEmailProvider === 'agentmail') {
-    requireEmail('DANI_AGENTMAIL_ADDRESS');
+const daniEmailProvider = value('DANI_EMAIL_PROVIDER');
+if (daniEmailProvider !== 'resend' && daniEmailProvider !== 'agentmail') {
+    failures.push('DANI_EMAIL_PROVIDER must equal "resend" or "agentmail".');
+}
+if (daniEmailProvider === 'resend' || daniEmailProvider === 'agentmail') {
+    if (daniEmailProvider === 'resend') {
+        requireValue('RESEND_API_KEY', 16);
+    } else {
+        requireEmail('DANI_AGENTMAIL_ADDRESS');
+        requireValue('AGENTMAIL_API_KEY', 16);
+    }
     requireEmail('DANI_ADMIN_EMAIL');
     requireEmail('DANI_CALL_SUMMARY_EMAIL');
-    requireValue('AGENTMAIL_API_KEY', 16);
     requireExact('DANI_ANAM_AGENTMAIL_ENABLED', 'true');
     requireExact('DANI_ANAM_AGENTMAIL_KILL_SWITCH', 'false');
     requireExact('DANI_ANAM_TOOLS_ENABLED', 'true');
