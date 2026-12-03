@@ -46,6 +46,14 @@ const UNSAFE_SPOKEN_PATTERNS: Array<{
     },
 ];
 
+export function hasSubstantiveDaniSafePrefix(safePrefix: string): boolean {
+    const trimmed = safePrefix.trim();
+    if (!trimmed) return false;
+    const words = trimmed.split(/\s+/).filter(Boolean);
+    if (words.length >= 6) return true;
+    return words.length >= 3 && /[.!?]["']?$/.test(trimmed);
+}
+
 export function inspectDaniLiveOutput(value: string): DaniLiveOutputInspection | null {
     // Length-preserving normalization keeps safePrefix offsets aligned for streaming chunks.
     const normalized = value.replace(/[\u2018\u2019]/g, "'").replace(/[\u00a0\u200b\u202f]/g, ' ');

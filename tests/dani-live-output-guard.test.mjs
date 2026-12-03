@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inspectDaniLiveOutput } from '../lib/anam/dani-live-output-guard.ts';
+import { hasSubstantiveDaniSafePrefix, inspectDaniLiveOutput } from '../lib/anam/dani-live-output-guard.ts';
 
 test('Dani live output guard allows normal consultative responses', () => {
     assert.equal(
@@ -43,5 +43,16 @@ test('Dani live output guard catches spoken Dani tool names and email collection
     assert.equal(
         inspectDaniLiveOutput('Could you please spell your email address for me?')?.reason,
         'contact_privacy',
+    );
+});
+
+test('Dani substantive safe-prefix check rejects one-word stalls and accepts complete spoken replies', () => {
+    for (const stub of ['', "We're", 'We', 'The', 'I', 'X Agents', 'Sure thing.']) {
+        assert.equal(hasSubstantiveDaniSafePrefix(stub), false);
+    }
+    assert.equal(hasSubstantiveDaniSafePrefix('Let me check.'), true);
+    assert.equal(
+        hasSubstantiveDaniSafePrefix('We are in founder-pilot stage with three slots open.'),
+        true,
     );
 });

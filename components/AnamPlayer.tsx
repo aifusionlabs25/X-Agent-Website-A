@@ -64,7 +64,7 @@ import {
     hasAmyWorkbenchCloseIntent,
 } from '@/lib/anam/amy-session-close';
 import { hasAmySpokenEmailAttempt, inspectAmyLiveOutput } from '@/lib/anam/amy-live-output-guard';
-import { inspectDaniLiveOutput } from '@/lib/anam/dani-live-output-guard';
+import { hasSubstantiveDaniSafePrefix, inspectDaniLiveOutput } from '@/lib/anam/dani-live-output-guard';
 import type { DaniUnsafeSpokenOutputReason } from '@/lib/anam/dani-live-output-guard';
 import { amyDiscoveryTurnGuidance } from '@/lib/anam/amy-discovery-guidance';
 import { buildAmyWorkbenchReceiptDetails } from '@/lib/anam/amy-workbench-receipt';
@@ -1487,7 +1487,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                         }
                         const recovery = reason === 'contact_privacy'
                             ? "Your email stays private on the website form, so we don't need to cover it aloud."
-                            : 'Let me reset there — what is the main piece you would like to pressure-test?';
+                            : "Sorry, I caught myself mid-thought — could you say that last part one more time?";
                         void anamClient.talk(recovery)
                             .catch(() => console.error('[Dani Anam] Unsafe-output recovery was not confirmed'));
                     };
@@ -1532,7 +1532,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                             } catch {
                                 console.error('[Dani Anam] Unsafe provider output interruption was not confirmed');
                             }
-                            if (unsafeOutput.reason !== 'tool_markup' || !unsafeOutput.safePrefix) {
+                            if (unsafeOutput.reason !== 'tool_markup' || !hasSubstantiveDaniSafePrefix(unsafeOutput.safePrefix)) {
                                 daniUnsafeOutputRecoveryTimer = window.setTimeout(
                                     () => deliverDaniUnsafeOutputRecovery(unsafeOutput.reason),
                                     300,
