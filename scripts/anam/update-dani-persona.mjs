@@ -11,7 +11,7 @@ const PINNED_TARGET_IDENTITY = Object.freeze({
     id: '120cf627-59a6-4a35-8e70-97959a89a4da',
     name: 'Dani AI Solutions Director',
     avatarId: '58b045b9-ac1d-4ddf-af14-18972618c57b',
-    avatarModel: 'cara-4',
+    avatarModel: 'cara-4.1-express',
     voiceId: '90a1acd3-4fc0-11f1-84b0-52bacf74fa75',
     llmId: '65421f1c-c7de-4bc4-ac27-d171c16ef41f',
 });

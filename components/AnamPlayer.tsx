@@ -712,7 +712,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                 const memoryAgentLabel = isDani ? 'Dani' : 'Amy';
                 const clientOptions = {
                     ...(audioDeviceId ? { audioDeviceId } : {}),
-                    ...(isAmyCara4 || isDani ? { voiceDetection: { endOfSpeechSensitivity: 0.05 } } : {}),
+                    ...(isAmyCara4 ? { voiceDetection: { endOfSpeechSensitivity: 0.05 } } : isDani ? { voiceDetection: { endOfSpeechSensitivity: 0.4 } } : {}),
                 };
                 const anamClient = createClient(sessionToken, clientOptions);
 
