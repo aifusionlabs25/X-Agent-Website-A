@@ -170,7 +170,8 @@ test('managed Dani prompt covers AI solution discovery, white-label rules, pre-r
     assert.match(prompt, /White-label discipline/i);
     assert.match(prompt, /Pre-revenue honesty/i);
     assert.match(prompt, /Never quote dollar amounts, monthly rates, or custom timelines/i);
-    assert.match(prompt, /Emit ZERO spoken words before calling any tool/i);
+    assert.match(prompt, /Tool calls and warm transitions/i);
+    assert.doesNotMatch(prompt, /I need to investigate/i);
     assert.match(prompt, /Never volunteer Rob or offer to book calls/i);
     assert.match(prompt, /Never guess a participant's name/i);
     assert.match(prompt, /let's wrap up[\s\S]*end_dani_session/i);
