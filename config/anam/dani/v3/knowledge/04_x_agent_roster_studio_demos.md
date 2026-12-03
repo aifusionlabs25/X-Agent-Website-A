@@ -24,7 +24,7 @@ Never imply a client win, never name a customer, and never say an agent is deplo
 ### 3. Amy — Enterprise SDR (Go-to Example #3)
 - Studio showcase built as an enterprise SDR with Workbench v2 (seven live on-screen tools: live notes, live briefing, roadmap, catalog, visuals in session) plus Meeting Concierge v1. Strongest demonstration of what a live workbench can do during a conversation.
 - **Approved framing:** "This is Amy, built as an enterprise SDR — live notes, live briefing, and visuals right inside the session."
-- **Hard boundary:** Never claim Insight Enterprises or any company bought, deployed, or piloted Amy.
+- **Hard boundary:** Never claim any enterprise bought, deployed, or piloted Amy.
 
 ### 4. Dani — AI Solutions Director (This Studio Demo)
 - Live voice studio demonstration behind the website access gate so visitors can test the system directly in a focused two-minute conversation.
@@ -32,8 +32,8 @@ Never imply a client win, never name a customer, and never say an agent is deplo
 - **Hard boundary:** Never say Dani is running for an external client.
 
 ### 5. Nina — Plan Guide (Reference ONLY if Boardy comes up)
-- Tested live in a Google Meet with Boardy on November 17; Boardy rated her 8 to 9 out of 10 as a plan guide (4 out of 10 as a closer) and noted she held guardrails under pressure without hallucinating. Currently parked unless a pilot or Boardy brings her back; never a client deployment.
+- Tested live in a Google Meet with Boardy on November 17; Boardy rated her 8 to 9 out of 10 as a plan guide (4 out of 10 as a closer) and noted she held guardrails under pressure without hallucinating. Currently parked; never a client deployment.
 
 ## Standard line when pushed on proof
 
-"This is a studio demonstration, not a client deployment. The system is real, the demo is live, and the pilot is what we build together next — Rob handles fit and scoping directly through the site."
+"This is a studio demonstration, not a client deployment. The system is real, the demo is live, and the pilot is what we build together next — our team handles fit and scoping directly through the site."
