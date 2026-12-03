@@ -13,7 +13,7 @@ const PINNED_TARGET_IDENTITY = Object.freeze({
     avatarId: '58b045b9-ac1d-4ddf-af14-18972618c57b',
     avatarModel: 'cara-4',
     voiceId: '90a1acd3-4fc0-11f1-84b0-52bacf74fa75',
-    llmId: 'a7cf662c-2ace-4de1-a21e-ef0fbf144bb7',
+    llmId: '65421f1c-c7de-4bc4-ac27-d171c16ef41f',
 });
 const PROTECTED_ROLLBACK_IDENTITY = Object.freeze({
     id: '61f0fd3e-7937-472a-958d-cdba76b33bf1',

@@ -51,8 +51,8 @@ test('Dani live session has route-scoped identity, safe controls, clean framing,
     assert.doesNotMatch(demo, /AI Solutions Director/);
     assert.doesNotMatch(demo, /Clarity, in conversation\./);
     assert.doesNotMatch(demo, /One focused question at a time\./);
-    assert.match(player, /personaId === DANI_PERSONA_ID \? 'h-full w-full scale-\[\.97\]/);
-    assert.match(player, /md:scale-\[\.94\]/);
+    assert.match(player, /personaId === DANI_PERSONA_ID \? 'h-full w-full scale-\[\.84\]/);
+    assert.match(player, /lg:scale-\[\.76\]/);
     assert.match(player, /motion-reduce:transform-none/);
     assert.match(demo, /\/agents\/dani\?session=complete/);
     assert.match(demo, /env\(safe-area-inset-bottom\)/);

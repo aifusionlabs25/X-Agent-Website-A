@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { ArrowRight, BrainCircuit, KeyRound, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import styles from './DaniEditorial.module.css';
@@ -153,21 +154,24 @@ export default function DaniContactGate({ children }: { children: ReactNode }) {
                         sizes="(max-width: 767px) 100vw, 44vw"
                         className={styles.entryPortraitImage}
                     />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,12,10,.12)_18%,rgba(7,12,10,.04)_42%,rgba(7,12,10,.88)_100%)]" />
+                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,12,10,.34)_0%,rgba(7,12,10,.2)_34%,rgba(7,12,10,.92)_100%)] md:bg-[linear-gradient(180deg,rgba(7,12,10,.12)_18%,rgba(7,12,10,.04)_42%,rgba(7,12,10,.88)_100%)]" />
 
-                    <div className={`${styles.mono} absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))] z-10 flex items-center text-[10px] font-bold uppercase tracking-[0.16em] text-white sm:left-8`}>
+                    <Link
+                        href="/"
+                        className={`${styles.mono} absolute left-5 top-[max(1.25rem,env(safe-area-inset-top))] z-10 flex items-center text-[10px] font-bold uppercase tracking-[0.16em] text-white transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#dbffef] sm:left-8`}
+                    >
                         <span aria-hidden="true" className="mr-2.5 h-2 w-2 rounded-full bg-[#d55538]" />
                         AI Fusion Labs
-                    </div>
+                    </Link>
 
                     <div className={`${styles.entrance} absolute inset-x-0 bottom-0 z-10 p-5 text-white sm:p-8 lg:p-10`}>
-                        <p className={`${styles.mono} text-[10px] font-semibold uppercase tracking-[0.17em] text-[#dbffef]`}>
+                        <p className={`${styles.mono} text-[10px] font-semibold uppercase tracking-[0.17em] text-[#dbffef] drop-shadow-[0_1px_4px_rgba(0,0,0,.6)]`}>
                             AI Solutions Director
                         </p>
-                        <h1 className={`${styles.display} mt-2 text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[.92] tracking-[-.045em]`}>
+                        <h1 className={`${styles.display} mt-2 text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[.92] tracking-[-.045em] drop-shadow-[0_2px_10px_rgba(0,0,0,.45)]`}>
                             Hi, I&apos;m Dani.
                         </h1>
-                        <p className="mt-3 max-w-md text-[13px] leading-5 text-white/82 sm:text-sm sm:leading-6">
+                        <p className="mt-3 max-w-md text-[13px] leading-5 text-white/86 sm:text-sm sm:leading-6">
                             Let&apos;s make the business problem clearer before we choose the technology.
                         </p>
                     </div>
@@ -183,9 +187,13 @@ export default function DaniContactGate({ children }: { children: ReactNode }) {
                             Bring the problem. I&apos;ll help frame the path.
                         </h2>
                         <p className={`${styles.entryIntro} mt-3 max-w-[40rem] text-sm leading-6 text-[#626861] sm:mt-5 sm:text-[15px] sm:leading-7`}>
-                            {emailFollowUpAvailable || memoryAvailable
+                            {emailFollowUpAvailable && memoryAvailable
                                 ? 'Share a verified email for your recap, optional returning memory, or both. You can also continue as a guest.'
-                                : 'Dani is ready to talk without collecting your name or email. Continue as a guest to begin.'}
+                                : emailFollowUpAvailable
+                                    ? 'Share a verified email for a working recap after this session, or continue as a guest to start right away.'
+                                    : memoryAvailable
+                                        ? 'Share a verified email for optional returning memory, or continue as a guest to start right away.'
+                                        : 'Dani is ready to talk without collecting your name or email. Continue as a guest to begin.'}
                         </p>
 
                         {(emailFollowUpAvailable || memoryAvailable || challengeId) && <form
@@ -272,7 +280,11 @@ export default function DaniContactGate({ children }: { children: ReactNode }) {
                                         )}
                                     </div>
                                     <p id="dani-email-purpose-help" className={`${styles.entryPurposeHelp} mt-2 text-[11px] leading-5 text-[#70756e]`}>
-                                        A one-time code verifies the address. These choices are separate and can be changed independently.
+                                        {emailFollowUpAvailable && memoryAvailable
+                                            ? 'A one-time code verifies the address. These choices are separate and can be changed independently.'
+                                            : emailFollowUpAvailable
+                                                ? 'A one-time code verifies the address before your recap is scheduled.'
+                                                : 'A one-time code verifies the address before returning memory is enabled.'}
                                     </p>
                                 </fieldset>
                             )}

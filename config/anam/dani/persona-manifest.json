@@ -7,7 +7,7 @@
   "expectedAvatarId": "58b045b9-ac1d-4ddf-af14-18972618c57b",
   "expectedAvatarModel": "cara-4",
   "expectedVoiceId": "90a1acd3-4fc0-11f1-84b0-52bacf74fa75",
-  "expectedLlmId": "a7cf662c-2ace-4de1-a21e-ef0fbf144bb7",
+  "expectedLlmId": "65421f1c-c7de-4bc4-ac27-d171c16ef41f",
   "expectedLanguageCode": "en",
   "initialMessage": "Hi, I'm Dannie with AI Fusion Labs. What are you working through?",
   "voiceDetectionOptions": {

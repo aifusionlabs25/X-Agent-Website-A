@@ -60,7 +60,7 @@ function healthyPersona() {
     };
 }
 
-test('Dani readiness pins identity, Cara 4 avatar, Rachel voice, GPT OSS 120B, v2 prompt, tools, and voice behavior', () => {
+test('Dani readiness pins identity, Cara 4 avatar, Rachel voice, Qwen 3.8 27b, v2 prompt, tools, and voice behavior', () => {
     const result = inspectDaniPersonaReadiness(healthyPersona());
     assert.deepEqual(result, {
         ready: true,

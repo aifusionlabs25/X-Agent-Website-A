@@ -64,6 +64,8 @@ import {
     hasAmyWorkbenchCloseIntent,
 } from '@/lib/anam/amy-session-close';
 import { hasAmySpokenEmailAttempt, inspectAmyLiveOutput } from '@/lib/anam/amy-live-output-guard';
+import { inspectDaniLiveOutput } from '@/lib/anam/dani-live-output-guard';
+import type { DaniUnsafeSpokenOutputReason } from '@/lib/anam/dani-live-output-guard';
 import { amyDiscoveryTurnGuidance } from '@/lib/anam/amy-discovery-guidance';
 import { buildAmyWorkbenchReceiptDetails } from '@/lib/anam/amy-workbench-receipt';
 import { createAmyArtifactOperation, requestedAmyArtifact } from '@/lib/anam/amy-artifact-operation';
@@ -228,6 +230,10 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
         let suppressingAmyUnsafeOutput = false;
         let amyUnsafeOutputRecoveryTimer: number | null = null;
         let pendingAmyUnsafeOutputReason: AmyUnsafeSpokenOutputReason | null = null;
+        let suppressingDaniUnsafeOutput = false;
+        let daniUnsafeOutputRecoveryTimer: number | null = null;
+        let pendingDaniUnsafeOutputReason: DaniUnsafeSpokenOutputReason | null = null;
+        let lastDaniFallbackRecoveryTurn = -1;
         let pendingAmyHardCloseIntent = false;
         let completedUserTurns = 0;
         let confirmedMemoryName: string | null = null;
@@ -1196,6 +1202,31 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     });
                 };
 
+                const handleDaniInputAudioStreamStarted = (inputStream: MediaStream) => {
+                    if (!isDani || audioBridge || publicAudioBlocked) return;
+                    const assessment = assessPublicAudioInputStream(inputStream);
+                    if (assessment.disposition !== 'block') return;
+
+                    publicAudioBlocked = true;
+                    requestedCloseReason = 'unsafe_public_audio_input';
+                    try {
+                        anamClient.muteInputAudio();
+                    } catch {
+                        console.error('[Dani Anam Audio] Unsafe public input could not be muted');
+                    }
+                    if (isMounted) {
+                        setError(assessment.message);
+                        setIsConnecting(false);
+                    }
+                    console.warn('[Dani Anam Audio] Public loopback input blocked', {
+                        kind: assessment.kind,
+                        labelContentLogged: false,
+                    });
+                    void anamClient.stopStreaming().catch(() => {
+                        console.error('[Dani Anam Audio] Unsafe public session stop was not confirmed');
+                    });
+                };
+
                 // Capture live conversation chunks
                 const handleMessageStream = (messageEvent: MessageStreamEvent) => {
                     if (isEvan) {
@@ -1401,6 +1432,103 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                         if (amyUnsafeOutputRecoveryTimer !== null) {
                             window.clearTimeout(amyUnsafeOutputRecoveryTimer);
                             amyUnsafeOutputRecoveryTimer = null;
+                        }
+                    }
+
+                    const deliverDaniUnsafeOutputRecovery = (reason: DaniUnsafeSpokenOutputReason) => {
+                        if (daniUnsafeOutputRecoveryTimer !== null) {
+                            window.clearTimeout(daniUnsafeOutputRecoveryTimer);
+                            daniUnsafeOutputRecoveryTimer = null;
+                        }
+                        pendingDaniUnsafeOutputReason = null;
+                        suppressingDaniUnsafeOutput = false;
+                        currentMessageRef.current = '';
+                        currentRoleRef.current = '';
+                        if (!isMounted || closeHandled) return;
+                        if (reason === 'provider_fallback' || reason === 'tool_markup') {
+                            if (lastDaniFallbackRecoveryTurn === completedUserTurns) return;
+                            lastDaniFallbackRecoveryTurn = completedUserTurns;
+                        }
+                        const recovery = reason === 'contact_privacy'
+                            ? "Your email stays private on the website form, so we don't need to cover it aloud."
+                            : 'Let me reset there — what is the main piece you would like to pressure-test?';
+                        void anamClient.talk(recovery)
+                            .catch(() => console.error('[Dani Anam] Unsafe-output recovery was not confirmed'));
+                    };
+
+                    if (isDani && normalizedRole === 'agent') {
+                        if (suppressingDaniUnsafeOutput) {
+                            if (messageEvent.endOfSpeech) {
+                                if (currentMessageRef.current) {
+                                    recordTurn(messageEvent.role, currentMessageRef.current);
+                                }
+                                currentMessageRef.current = '';
+                                currentRoleRef.current = '';
+                                suppressingDaniUnsafeOutput = false;
+                                if (pendingDaniUnsafeOutputReason && daniUnsafeOutputRecoveryTimer !== null) {
+                                    deliverDaniUnsafeOutputRecovery(pendingDaniUnsafeOutputReason);
+                                } else {
+                                    pendingDaniUnsafeOutputReason = null;
+                                    daniCloseCoordinator?.completeFarewell();
+                                }
+                            }
+                            return;
+                        }
+
+                        const accumulated = messageEvent.role === currentRoleRef.current
+                            ? `${currentMessageRef.current}${messageEvent.content}`
+                            : messageEvent.content;
+                        const unsafeOutput = inspectDaniLiveOutput(accumulated);
+                        if (unsafeOutput) {
+                            if (messageEvent.role !== currentRoleRef.current && currentMessageRef.current) {
+                                recordTurn(currentRoleRef.current, currentMessageRef.current);
+                            }
+                            currentRoleRef.current = messageEvent.role;
+                            currentMessageRef.current = unsafeOutput.safePrefix;
+                            suppressingDaniUnsafeOutput = true;
+                            pendingDaniUnsafeOutputReason = unsafeOutput.reason;
+                            console.warn('[Dani Anam] Unsafe provider output interrupted', {
+                                reason: unsafeOutput.reason,
+                                contentLogged: false,
+                            });
+                            try {
+                                anamClient.interruptPersona();
+                            } catch {
+                                console.error('[Dani Anam] Unsafe provider output interruption was not confirmed');
+                            }
+                            if (unsafeOutput.reason !== 'tool_markup' || !unsafeOutput.safePrefix) {
+                                daniUnsafeOutputRecoveryTimer = window.setTimeout(
+                                    () => deliverDaniUnsafeOutputRecovery(unsafeOutput.reason),
+                                    300,
+                                );
+                            }
+                            if (messageEvent.endOfSpeech) {
+                                if (currentMessageRef.current) {
+                                    recordTurn(messageEvent.role, currentMessageRef.current);
+                                }
+                                currentMessageRef.current = '';
+                                currentRoleRef.current = '';
+                                suppressingDaniUnsafeOutput = false;
+                                if (pendingDaniUnsafeOutputReason && daniUnsafeOutputRecoveryTimer !== null) {
+                                    deliverDaniUnsafeOutputRecovery(unsafeOutput.reason);
+                                } else {
+                                    pendingDaniUnsafeOutputReason = null;
+                                    daniCloseCoordinator?.completeFarewell();
+                                }
+                            }
+                            return;
+                        }
+                    } else if (isDani && normalizedRole === 'user' && suppressingDaniUnsafeOutput) {
+                        if (currentMessageRef.current) {
+                            recordTurn(currentRoleRef.current, currentMessageRef.current);
+                        }
+                        currentMessageRef.current = '';
+                        currentRoleRef.current = '';
+                        suppressingDaniUnsafeOutput = false;
+                        pendingDaniUnsafeOutputReason = null;
+                        if (daniUnsafeOutputRecoveryTimer !== null) {
+                            window.clearTimeout(daniUnsafeOutputRecoveryTimer);
+                            daniUnsafeOutputRecoveryTimer = null;
                         }
                     }
 
@@ -2112,6 +2240,9 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
 
                 anamClient.addListener(AnamEvent.MIC_PERMISSION_DENIED, handleMicPermissionDenied);
                 anamClient.addListener(AnamEvent.INPUT_AUDIO_STREAM_STARTED, handleInputAudioStreamStarted);
+                if (isDani) {
+                    anamClient.addListener(AnamEvent.INPUT_AUDIO_STREAM_STARTED, handleDaniInputAudioStreamStarted);
+                }
                 anamClient.addListener(AnamEvent.SESSION_READY, handleSessionReady);
                 anamClient.addListener(AnamEvent.MESSAGE_STREAM_EVENT_RECEIVED, handleMessageStream);
                 anamClient.addListener(AnamEvent.CONNECTION_CLOSED, handleConnectionClosed);
@@ -2127,6 +2258,9 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     anamClient.removeListener(AnamEvent.CONNECTION_ESTABLISHED, handleConnectionEstablished);
                     anamClient.removeListener(AnamEvent.MIC_PERMISSION_DENIED, handleMicPermissionDenied);
                     anamClient.removeListener(AnamEvent.INPUT_AUDIO_STREAM_STARTED, handleInputAudioStreamStarted);
+                    if (isDani) {
+                        anamClient.removeListener(AnamEvent.INPUT_AUDIO_STREAM_STARTED, handleDaniInputAudioStreamStarted);
+                    }
                     anamClient.removeListener(AnamEvent.SESSION_READY, handleSessionReady);
                     anamClient.removeListener(AnamEvent.MESSAGE_STREAM_EVENT_RECEIVED, handleMessageStream);
                     anamClient.removeListener(AnamEvent.CONNECTION_CLOSED, handleConnectionClosed);
@@ -2175,6 +2309,9 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
             }
             if (amyUnsafeOutputRecoveryTimer !== null) {
                 window.clearTimeout(amyUnsafeOutputRecoveryTimer);
+            }
+            if (daniUnsafeOutputRecoveryTimer !== null) {
+                window.clearTimeout(daniUnsafeOutputRecoveryTimer);
             }
             removeClientListeners?.();
             removeIdentityToolHandler?.();

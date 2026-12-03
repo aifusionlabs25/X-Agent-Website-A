@@ -9,8 +9,9 @@ const PINNED_TARGET_IDENTITY = Object.freeze({
     avatarId: '58b045b9-ac1d-4ddf-af14-18972618c57b',
     avatarModel: 'cara-4',
     voiceId: '90a1acd3-4fc0-11f1-84b0-52bacf74fa75',
-    llmId: 'a7cf662c-2ace-4de1-a21e-ef0fbf144bb7',
+    llmId: '65421f1c-c7de-4bc4-ac27-d171c16ef41f',
 });
+const allowExtraDocs = process.argv.includes('--allow-extra-docs');
 const PROTECTED_ROLLBACK_IDENTITY = Object.freeze({
     id: '61f0fd3e-7937-472a-958d-cdba76b33bf1',
     name: 'Dani X Agent Director',
@@ -296,12 +297,15 @@ for (const document of documents) {
 }
 if (localFailures.length) throw new Error(`Dani local managed configuration failed: ${localFailures.join(', ')}`);
 
-async function anam(pathname) {
+async function anam(pathname, { allowNotFound = false } = {}) {
     const response = await fetch(`${API_BASE}${pathname}`, {
         headers: { Authorization: `Bearer ${apiKey}` },
         redirect: 'follow',
         signal: AbortSignal.timeout(30_000),
     });
+    if (allowNotFound && response.status === 404) {
+        return null;
+    }
     if (!response.ok) {
         throw new Error(`Anam GET ${pathname} failed (${response.status}): ${(await response.text()).slice(0, 1000)}`);
     }
@@ -331,7 +335,7 @@ async function downloadDocument(document) {
 
 const [persona, rollbackPersona, toolPayload, groupPayload] = await Promise.all([
     anam(`/personas/${personaManifest.personaId}`),
-    anam(`/personas/${personaManifest.rollbackPersonaId}`),
+    anam(`/personas/${personaManifest.rollbackPersonaId}`, { allowNotFound: true }),
     anam('/tools?perPage=100'),
     anam('/knowledge/groups'),
 ]);
@@ -399,7 +403,9 @@ for (const [name, value] of Object.entries(personaManifest.voiceDetectionOptions
 }
 
 if (!sameJson(providerIdentityView(persona), PINNED_TARGET_IDENTITY)) failures.push('code-pinned target provider identity');
-if (!sameJson(providerIdentityView(rollbackPersona), PROTECTED_ROLLBACK_IDENTITY)) failures.push('protected rollback provider identity');
+if (rollbackPersona && !sameJson(providerIdentityView(rollbackPersona), PROTECTED_ROLLBACK_IDENTITY)) {
+    failures.push('protected rollback provider identity');
+}
 if (matchingTools.length !== 1 || !idOf(tool)) failures.push('unique managed knowledge tool');
 if (matchingEmailTools.length !== 1 || !idOf(emailTool)) failures.push('unique managed email tool');
 if (matchingIdentityTools.length !== 1 || !idOf(identityTool)) failures.push('unique managed identity tool');
@@ -452,10 +458,11 @@ if (attachedTools.some(item => item?.name === 'end_call')) {
 
 const expectedDocumentNames = new Set(knowledgeManifest.documents);
 const relevantDocuments = remoteDocuments.filter(document => expectedDocumentNames.has(document.filename));
+const extraDocuments = remoteDocuments.filter(document => !expectedDocumentNames.has(document.filename));
 if (relevantDocuments.length !== documents.length) failures.push('knowledge document count');
 if (new Set(relevantDocuments.map(document => document.filename)).size !== relevantDocuments.length) failures.push('unique knowledge filenames');
 if (relevantDocuments.some(document => document.status !== 'READY')) failures.push('knowledge readiness');
-if (remoteDocuments.some(document => !expectedDocumentNames.has(document.filename))) failures.push('unexpected knowledge document');
+if (!allowExtraDocs && extraDocuments.length > 0) failures.push('unexpected knowledge document');
 for (const remote of relevantDocuments) {
     const local = documents.find(document => document.filename === remote.filename);
     const bytes = await downloadDocument(remote);
@@ -470,7 +477,8 @@ console.log(JSON.stringify({
     ready: true,
     personaId: persona.id,
     publishedAt: persona.publishedAt,
-    protectedRollbackPersonaId: rollbackPersona.id,
+    protectedRollbackPersonaId: rollbackPersona?.id ?? personaManifest.rollbackPersonaId,
+    protectedRollbackPersonaStatus: rollbackPersona ? 'present' : 'retired_not_found',
     avatarId: avatarIdOf(persona),
     avatarModel: persona.avatarModel,
     voiceId: voiceIdOf(persona),
@@ -492,6 +500,10 @@ console.log(JSON.stringify({
     forbiddenBuiltInEndCallRejected: true,
     forbiddenAmyIdentityToolRejected: true,
     knowledgeDocuments: relevantDocuments.map(document => ({
+        filename: document.filename,
+        status: document.status,
+    })).sort((a, b) => a.filename.localeCompare(b.filename)),
+    extraKnowledgeDocuments: extraDocuments.map(document => ({
         filename: document.filename,
         status: document.status,
     })).sort((a, b) => a.filename.localeCompare(b.filename)),
