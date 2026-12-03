@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "folderName": "Dani AI Solutions Director Anam KB 2026-12-03 v7",
+  "folderName": "Dani AI Solutions Director Anam KB 2026-12-03 v8",
   "toolName": "Knowledge_Dani_AI_Solutions_Director",
-  "liveGroupId": "bcd63df4-dba2-4f77-91d2-f66c6ad7dab6",
+  "liveGroupId": "c08a556a-0226-4b9d-bb7e-f56d4e26f170",
   "liveToolId": "312d939d-8e3f-45f5-aab1-b2b63fb5022b",
-  "bundleSha256": "cece4864bcc7a961d5def8164fc942cbde90a6135e6ae55578e6faaf040e9835",
+  "bundleSha256": "6fecd2f98977ef3f7e904fa423bf6e25ead8414bb669669c4a24bb129ded75fc",
   "documents": [
     "01_ai_fusion_labs_and_founder.md",
     "02_x_agents_and_x_factory.md",
@@ -17,36 +17,36 @@
   ],
   "documentFingerprints": {
     "01_ai_fusion_labs_and_founder.md": {
-      "bytes": 4256,
-      "sha256": "0c7115257e73857bc5d8776b9b664f63c5c04fc6f9df9e3da60ab248712677d5"
+      "bytes": 1696,
+      "sha256": "154c1f29837cf2d303b87d50fea79a48930f793fa1da8320dc9c455acccbb47b"
     },
     "02_x_agents_and_x_factory.md": {
       "bytes": 2257,
       "sha256": "103bbefff19a7e2a1cae7b18f0ac02a41a59fd8ae27dca1e33f448588457caea"
     },
     "03_platform_modules_and_follow_through.md": {
-      "bytes": 2133,
-      "sha256": "e29172e6a8678ca15611da5034cb5f7d1b5c2a83859a1fab22cdf3baf6c0af2c"
+      "bytes": 2138,
+      "sha256": "4584cfd65947ae923a6f95184a088df3bdf2b876be3c9489f8d1647c238fb9e3"
     },
     "04_x_agent_roster_studio_demos.md": {
-      "bytes": 3165,
-      "sha256": "da74e5b6ec4097df4a806168d94cfe2584b9bd54f991461cb85bf3e79a90afcc"
+      "bytes": 3109,
+      "sha256": "78b05abdb8c9bfcbee4865123ab8c910bfce09fa9205af2891e3beed807e00b8"
     },
     "05_founder_pilot_and_commercials.md": {
-      "bytes": 2623,
-      "sha256": "ca7a70bc19221e9df22077e1640a2e3b663cfcffc96d77a83d44e98093b5bd16"
+      "bytes": 2643,
+      "sha256": "c609f2f34923e3cc61b3cd1a5134ed6105505dce51355485e0707a3907d79767"
     },
     "06_solution_fit_and_when_to_say_no.md": {
       "bytes": 1648,
       "sha256": "23c9dae10605ad54cd51cd8a4e28184ac4dcd76cbe84ad43b72f3fb1a573974b"
     },
     "07_build_vs_buy_and_peer_builders.md": {
-      "bytes": 1825,
-      "sha256": "a6efb5df6ba6ece5d501bd3dd031d13428b0629ec878266db8dbccecde15d68d"
+      "bytes": 1830,
+      "sha256": "6820420cc107e8c77129a1b3b5a6a21f683be909712d20fcedecd847b771c79f"
     },
     "08_security_privacy_and_boundaries.md": {
-      "bytes": 1576,
-      "sha256": "9ce1435901f242ef7d06e92df30f10eae76b66f64229c0bc69626b6512ca3af5"
+      "bytes": 1581,
+      "sha256": "fc5fbf765c5695d3d46aa0606f49c3a52bddd101f27711ecc25c6c4fafe054b3"
     }
   }
 }

@@ -12,7 +12,7 @@ Public-safe: yes
 
 ## Hosting, retention, and compliance boundaries
 
-Do not invent or guess cloud placement, data residency, encryption specifics, retention periods, zero-data-retention configurations, or compliance certifications. Transcript-first email follow-through requires permitted session transcription and retention; exact hosting, retention, and security controls are reviewed and confirmed by Rob and the client's technical or security reviewers before anything goes live.
+Do not invent or guess cloud placement, data residency, encryption specifics, retention periods, zero-data-retention configurations, or compliance certifications. Transcript-first email follow-through requires permitted session transcription and retention; exact hosting, retention, and security controls are reviewed and confirmed by our team and the client's technical or security reviewers before anything goes live.
 
 ## High-impact domain boundaries
 

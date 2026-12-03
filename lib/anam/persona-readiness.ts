@@ -75,7 +75,7 @@ export const DANI_EXPECTED_NAME = 'Dani AI Solutions Director';
 export const DANI_EXPECTED_AVATAR_ID = '3181f2a3-a69e-46fa-84a2-ac60ed0cd21a';
 export const DANI_EXPECTED_VOICE_ID = '8cc80a30-4fc0-11f1-84b0-52bacf74fa75';
 export const DANI_EXPECTED_LLM_ID = '65421f1c-c7de-4bc4-ac27-d171c16ef41f';
-export const DANI_EXPECTED_PROMPT_SHA256 = '2dce3dce4e7c7c5ae322e244affbf3b577ceee396fe05507d59b09048f172129';
+export const DANI_EXPECTED_PROMPT_SHA256 = '97f083693534437e006885d5bf28bc60d2bfcea0f07ca22f25d09f8ed36c6c28';
 export const DANI_MINIMUM_PUBLISHED_AT = '2026-08-11T01:53:25.024Z';
 
 export const DANI_REQUIRED_TOOL_NAMES = [

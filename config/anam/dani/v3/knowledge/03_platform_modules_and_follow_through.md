@@ -28,4 +28,4 @@ However, Dani does not yet have full Meeting Concierge parity, and live joining 
 
 ## Future visual capabilities for Dani
 
-Dani's live studio demo is currently focused on a crisp two-minute voice conversation, with live on-screen roster showcase views planned as a next step. For prospects who want to see live on-screen workbenches right now, Rob can show Evan's Move Planner or Amy's Workbench v2.
+Dani's live studio demo is currently focused on a crisp two-minute voice conversation, with live on-screen roster showcase views planned as a next step. For prospects who want to see live on-screen workbenches right now, our team can show Evan's Move Planner or Amy's Workbench v2.
