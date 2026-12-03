@@ -378,12 +378,12 @@ test('homepage first paint uses the metallic X Agents brand artwork', () => {
   assert.match(loadingStyles, /prefers-reduced-motion:\s*reduce/);
 });
 
-test('homepage tiles prioritize Amy, Evan, and James without disturbing the remaining order', () => {
+test('homepage flagship showcase prioritizes Dani, Evan, Amy, and James and respects NEXT_PUBLIC_HIDE_AMY', () => {
   const home = read('app/page.tsx');
-  assert.match(home, /HOMEPAGE_AGENT_PRIORITY\s*=\s*\[['"]amy['"],\s*['"]evan['"],\s*['"]james['"]\]/);
-  assert.match(home, /prioritizeHomepageAgents\(filterAgents\(SALES_AGENTS\)\)/);
-  assert.match(home, /prioritizeHomepageAgents\(filterAgents\(SERVICE_AGENTS\)\)/);
-  assert.match(home, /prioritizeHomepageAgents\(filterAgents\(ALL_AGENTS\)\)/);
+  assert.match(home, /FLAGSHIP_AGENT_SLUGS\s*=\s*\[['"]dani['"],\s*['"]evan['"],\s*['"]amy['"],\s*['"]james['"]\]/);
+  assert.match(home, /NEXT_PUBLIC_HIDE_AMY === ['"]true['"]/);
+  assert.match(home, /selectFlagshipAgents\(visibleAgents\)/);
+  assert.match(home, /selectConceptAgents\(visibleAgents\)/);
 });
 
 test('Evan meeting concierge has a compact laptop-height presentation', () => {

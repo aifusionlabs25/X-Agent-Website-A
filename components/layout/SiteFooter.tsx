@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import styles from '@/components/home/StudioEditorial.module.css';
 
 export default function SiteFooter() {
     const pathname = usePathname();
@@ -13,55 +14,82 @@ export default function SiteFooter() {
     ) return null;
 
     return (
-        <footer className="bg-zinc-950 border-t border-zinc-800 py-12 px-8">
-            <div className="max-w-screen-xl mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
-
-                    {/* Brand Column */}
+        <footer className={`${styles.root} ${styles.paperDeep} border-t border-[#c9c3b4] px-5 py-14 text-[#151b19] sm:px-8`}>
+            <div className="mx-auto max-w-7xl">
+                <div className="grid grid-cols-1 gap-10 pb-10 md:grid-cols-[1.35fr_.85fr_.85fr]">
                     <div>
-                        <p className="text-white font-bold text-lg mb-2">AI Fusion Labs</p>
-                        <p className="text-zinc-500 text-sm leading-relaxed max-w-xs">
-                            Founder-led AI studio with deep experience automating lead follow-ups and CRM chaos for SMBs.
+                        <Link
+                            href="/"
+                            className={`${styles.mono} inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#151b19]`}
+                        >
+                            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#d55538]" />
+                            AI Fusion Labs · X Agents
+                        </Link>
+                        <p className="mt-4 max-w-sm text-sm leading-6 text-[#5d645d]">
+                            Founder-led AI studio building live voice and video X Agents with on-screen working surfaces and structured same-night email handoffs.
+                        </p>
+                        <p className={`${styles.mono} mt-4 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#126e64]`}>
+                            Pre-revenue studio · 3 Founder Pilot slots max
                         </p>
                     </div>
 
-                    {/* Quick Links */}
                     <div>
-                        <p className="text-zinc-400 font-semibold text-sm uppercase tracking-wider mb-3">Quick Links</p>
-                        <nav className="flex flex-col gap-2 text-sm">
-                            <Link href="#agents" className="text-zinc-500 hover:text-white transition-colors">Agents</Link>
-                            <Link href="#how-it-works" className="text-zinc-500 hover:text-white transition-colors">How It Works</Link>
-                            <Link href="#pricing" className="text-zinc-500 hover:text-white transition-colors">Pricing</Link>
-                            <Link href="#faq" className="text-zinc-500 hover:text-white transition-colors">FAQ</Link>
-                            <Link href="#beta-signup" className="text-zinc-500 hover:text-white transition-colors">Join Beta</Link>
+                        <p className={`${styles.mono} mb-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5d645d]`}>
+                            Studio
+                        </p>
+                        <nav aria-label="Footer navigation" className="flex flex-col gap-2.5 text-sm font-medium text-[#2c3431]">
+                            <Link href="/agents/dani" className="transition-colors hover:text-[#126e64]">
+                                Talk to Dani
+                            </Link>
+                            <Link href="/#agents" className="transition-colors hover:text-[#126e64]">
+                                Studio Demos
+                            </Link>
+                            <Link href="/#real-session" className="transition-colors hover:text-[#126e64]">
+                                Inside a Real Session
+                            </Link>
+                            <Link href="/#founder-pilot" className="transition-colors hover:text-[#126e64]">
+                                Founder Pilot
+                            </Link>
+                            <Link href="/#faq" className="transition-colors hover:text-[#126e64]">
+                                FAQ
+                            </Link>
                         </nav>
                     </div>
 
-                    {/* Social & Legal */}
                     <div>
-                        <p className="text-zinc-400 font-semibold text-sm uppercase tracking-wider mb-3">Connect</p>
-                        <nav className="flex flex-col gap-2 text-sm mb-4">
-                            <a href="#" className="text-zinc-500 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">
-                                LinkedIn
-                            </a>
-                            <a href="https://x.com/AI_FusionLabs" className="text-zinc-500 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer">
+                        <p className={`${styles.mono} mb-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5d645d]`}>
+                            Connect &amp; Legal
+                        </p>
+                        <nav aria-label="External and legal links" className="flex flex-col gap-2.5 text-sm font-medium text-[#2c3431]">
+                            <a
+                                href="https://x.com/AI_FusionLabs"
+                                className="transition-colors hover:text-[#126e64]"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
                                 X (Twitter)
                             </a>
+                            <Link href="/#beta-signup" className="transition-colors hover:text-[#126e64]">
+                                Request a Founder Pilot Slot
+                            </Link>
                         </nav>
-                        <div className="flex flex-col gap-2 text-xs">
-                            <Link href="/privacy" className="text-zinc-600 hover:text-zinc-400 underline underline-offset-2 transition-colors">
+                        <div className="mt-5 flex flex-col gap-2 text-xs text-[#5d645d]">
+                            <Link href="/privacy" className="underline decoration-[#c9c3b4] underline-offset-4 transition-colors hover:text-[#151b19]">
                                 Privacy Policy
                             </Link>
-                            <Link href="/terms" className="text-zinc-600 hover:text-zinc-400 underline underline-offset-2 transition-colors">
+                            <Link href="/terms" className="underline decoration-[#c9c3b4] underline-offset-4 transition-colors hover:text-[#151b19]">
                                 Terms of Service
                             </Link>
                         </div>
                     </div>
                 </div>
 
-                <div className="border-t border-zinc-800 pt-6 text-center">
-                    <p className="text-zinc-600 text-sm">
+                <div className="flex flex-col items-start justify-between gap-3 border-t border-[#c9c3b4] pt-6 sm:flex-row sm:items-center">
+                    <p className="text-xs text-[#5d645d]">
                         © {new Date().getFullYear()} AI Fusion Labs. All rights reserved.
+                    </p>
+                    <p className={`${styles.mono} text-[10px] uppercase tracking-[0.12em] text-[#6d736c]`}>
+                        All showcase agents are working studio demonstrations
                     </p>
                 </div>
             </div>

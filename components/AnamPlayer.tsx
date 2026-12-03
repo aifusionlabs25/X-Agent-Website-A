@@ -471,6 +471,30 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
         };
         window.addEventListener('pagehide', handlePageHide);
 
+        let daniMuted = false;
+        let daniLiveStatus: 'connecting' | 'listening' | 'speaking' = 'connecting';
+        const emitDaniSessionState = () => {
+            if (personaId !== DANI_PERSONA_ID || !isMounted) return;
+            window.dispatchEvent(new CustomEvent('xagent:dani-session-state', {
+                detail: { muted: daniMuted, status: daniLiveStatus },
+            }));
+        };
+        const handleDaniToggleMute = () => {
+            if (personaId !== DANI_PERSONA_ID || closeHandled || !activeClient || publicAudioBlocked) return;
+            try {
+                if (daniMuted) {
+                    activeClient.unmuteInputAudio();
+                    daniMuted = false;
+                } else {
+                    activeClient.muteInputAudio();
+                    daniMuted = true;
+                }
+                emitDaniSessionState();
+            } catch {
+                console.error('[Dani Anam Audio] Microphone mute toggle was not confirmed');
+            }
+        };
+
         const handleDaniRequestedEnd = () => {
             if (personaId !== DANI_PERSONA_ID || closeHandled) return;
             requestedCloseReason = 'user_requested_end';
@@ -628,6 +652,8 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
             } as const;
         };
         window.addEventListener('xagent:dani-request-end', handleDaniRequestedEnd);
+        window.addEventListener('xagent:dani-toggle-mute', handleDaniToggleMute);
+        if (personaId === DANI_PERSONA_ID) emitDaniSessionState();
 
         const initializeAnam = async () => {
             try {
@@ -1144,6 +1170,10 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     evanDemoClock?.start();
                     applyMemoryPolicy();
                     applyEvanHandoffPolicy();
+                    if (isDani && daniLiveStatus === 'connecting') {
+                        daniLiveStatus = 'listening';
+                        emitDaniSessionState();
+                    }
                     if (isMounted) setIsConnecting(false);
                 };
 
@@ -1166,6 +1196,10 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     providerSessionId = sessionId;
                     applyMemoryPolicy();
                     applyEvanHandoffPolicy();
+                    if (isDani && daniLiveStatus === 'connecting') {
+                        daniLiveStatus = 'listening';
+                        emitDaniSessionState();
+                    }
                     if (sessionSpineActive && launchId) {
                         bindingPromise = bindAmyAnamClientSession({
                             launchId,
@@ -1211,6 +1245,8 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     requestedCloseReason = 'unsafe_public_audio_input';
                     try {
                         anamClient.muteInputAudio();
+                        daniMuted = true;
+                        emitDaniSessionState();
                     } catch {
                         console.error('[Dani Anam Audio] Unsafe public input could not be muted');
                     }
@@ -1529,6 +1565,16 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                         if (daniUnsafeOutputRecoveryTimer !== null) {
                             window.clearTimeout(daniUnsafeOutputRecoveryTimer);
                             daniUnsafeOutputRecoveryTimer = null;
+                        }
+                    }
+
+                    if (isDani) {
+                        const nextDaniStatus = normalizedRole === 'agent' && !messageEvent.endOfSpeech && messageEvent.content.trim()
+                            ? 'speaking'
+                            : 'listening';
+                        if (daniLiveStatus !== nextDaniStatus) {
+                            daniLiveStatus = nextDaniStatus;
+                            emitDaniSessionState();
                         }
                     }
 
@@ -2304,6 +2350,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
             amyArtifactOperation.cancel();
             window.removeEventListener('pagehide', handlePageHide);
             window.removeEventListener('xagent:dani-request-end', handleDaniRequestedEnd);
+            window.removeEventListener('xagent:dani-toggle-mute', handleDaniToggleMute);
             if (requestedCloseFallbackTimer !== null) {
                 window.clearTimeout(requestedCloseFallbackTimer);
             }

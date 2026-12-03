@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { notFound, useRouter } from 'next/navigation';
-import { use } from 'react';
+import { use, useEffect, useState } from 'react';
 import { ALL_AGENTS } from '@/lib/agents';
 import { AMY_CARA4_VARIANT } from '@/lib/anam/session-config';
 import { resolveAnamAudioBridge } from '@/lib/anam/audio-bridge';
@@ -13,7 +13,7 @@ import DaniContactGate from '@/components/dani/DaniContactGate';
 import daniStyles from '@/components/dani/DaniEditorial.module.css';
 import EvanContactGate from '@/components/evan/EvanContactGate';
 import Link from 'next/link';
-import { LogOut } from 'lucide-react';
+import { LogOut, Mic, MicOff } from 'lucide-react';
 
 interface Props {
     params: Promise<{ slug: string }>;
@@ -25,8 +25,26 @@ export default function DemoPage({ params, searchParams }: Props) {
     const resolvedSearchParams = use(searchParams);
     const isQaMode = resolvedSearchParams.qa === '1';
     const router = useRouter();
+    const [daniMuted, setDaniMuted] = useState(false);
+    const [daniLiveStatus, setDaniLiveStatus] = useState<'connecting' | 'listening' | 'speaking'>('connecting');
 
     const agent = ALL_AGENTS.find((a) => a.slug === slug);
+    const isDaniAgent = agent?.slug === 'dani';
+
+    useEffect(() => {
+        if (!isDaniAgent || isQaMode) return;
+        const handleDaniSessionState = (event: Event) => {
+            const detail = (event as CustomEvent<{ muted?: boolean; status?: 'connecting' | 'listening' | 'speaking' }>).detail;
+            if (!detail) return;
+            if (typeof detail.muted === 'boolean') setDaniMuted(detail.muted);
+            if (detail.status === 'connecting' || detail.status === 'listening' || detail.status === 'speaking') {
+                setDaniLiveStatus(detail.status);
+            }
+        };
+        window.addEventListener('xagent:dani-session-state', handleDaniSessionState);
+        return () => window.removeEventListener('xagent:dani-session-state', handleDaniSessionState);
+    }, [isDaniAgent, isQaMode]);
+
     if (!agent) return notFound();
     const isEvan = agent.slug === 'evan';
     const isDani = agent.slug === 'dani';
@@ -135,15 +153,59 @@ export default function DemoPage({ params, searchParams }: Props) {
             {/* Session-scoped exit control; global marketing navigation stays outside the room. */}
             <div className={`pointer-events-none absolute inset-x-0 z-20 flex items-center justify-center px-4 ${isDani ? 'bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]' : 'bottom-10'}`}>
                 {isDani ? (
-                    <button
-                        type="button"
-                        onClick={() => window.dispatchEvent(new Event('xagent:dani-request-end'))}
-                        aria-label="End session with Dani"
-                        className="pointer-events-auto flex min-h-12 items-center gap-2 rounded-[3px] border border-white/20 bg-[#0b0e0d]/88 px-6 py-3 text-sm font-bold text-white shadow-[0_14px_40px_rgba(0,0,0,.34)] backdrop-blur-md transition-[transform,background-color,border-color] hover:-translate-y-0.5 hover:border-white/35 hover:bg-[#151a18] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d55538] motion-reduce:transform-none"
+                    <div
+                        data-dani-control-dock
+                        className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-[#0b1210]/84 p-1.5 text-white shadow-[0_18px_48px_rgba(0,0,0,.44)] backdrop-blur-xl sm:gap-2 sm:px-2.5 sm:py-2"
                     >
-                        <LogOut size={18} />
-                        End session
-                    </button>
+                        <div
+                            role="status"
+                            aria-live="polite"
+                            className={`${daniStyles.mono} hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-white/85 sm:inline-flex`}
+                        >
+                            <span
+                                aria-hidden="true"
+                                className={`h-2 w-2 rounded-full ${daniMuted
+                                    ? 'bg-[#e8a87c]'
+                                    : daniLiveStatus === 'speaking'
+                                        ? 'bg-[#f07d5f]'
+                                        : daniLiveStatus === 'listening'
+                                            ? `${daniStyles.statusPulse} bg-[#77ffb2]`
+                                            : 'bg-white/50'}`}
+                            />
+                            <span>
+                                {daniMuted
+                                    ? 'Mic muted'
+                                    : daniLiveStatus === 'speaking'
+                                        ? 'Live · Speaking'
+                                        : daniLiveStatus === 'listening'
+                                            ? 'Live · Listening'
+                                            : 'Connecting'}
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => window.dispatchEvent(new Event('xagent:dani-toggle-mute'))}
+                            aria-pressed={daniMuted}
+                            aria-label={daniMuted ? 'Unmute microphone' : 'Mute microphone'}
+                            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold transition-[transform,background-color,border-color,color] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dbffef] motion-reduce:transform-none sm:text-sm ${daniMuted ? 'border-[#d55538]/65 bg-[#d55538]/25 text-[#ffe1d8] hover:bg-[#d55538]/35' : 'border-white/15 bg-white/[0.07] text-white hover:border-white/30 hover:bg-white/[0.14]'}`}
+                        >
+                            {daniMuted ? <MicOff aria-hidden="true" size={16} /> : <Mic aria-hidden="true" size={16} />}
+                            <span>{daniMuted ? 'Unmute' : 'Mute'}</span>
+                        </button>
+
+                        <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-white/14" />
+
+                        <button
+                            type="button"
+                            onClick={() => window.dispatchEvent(new Event('xagent:dani-request-end'))}
+                            aria-label="End session with Dani"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/18 bg-[#151e1b] px-4 py-2.5 text-xs font-bold text-white transition-[transform,background-color,border-color] hover:-translate-y-0.5 hover:border-[#d55538]/60 hover:bg-[#231917] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d55538] motion-reduce:transform-none sm:px-5 sm:text-sm"
+                        >
+                            <LogOut aria-hidden="true" size={16} />
+                            End session
+                        </button>
+                    </div>
                 ) : (
                     <Link
                         href={displayReturnHref}

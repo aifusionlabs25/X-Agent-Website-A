@@ -2,8 +2,8 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
+  --background: #f8f4e9;
+  --foreground: #151b19;
 }
 
 body {
@@ -17,14 +17,14 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #eee9dc;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: #b5ae9d;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6366f1;
+  background: #126e64;
 }
 
 

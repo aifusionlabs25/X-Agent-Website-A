@@ -9,6 +9,12 @@ import DaniMemoryControls from './DaniMemoryControls';
 
 type SubmitMode = 'email' | 'guest' | 'verify' | null;
 
+const DANI_OPENER_HINTS = [
+    'How does a founder pilot work?',
+    'What happens after hours?',
+    'Show me what X Factory builds',
+] as const;
+
 export default function DaniContactGate({ children }: { children: ReactNode }) {
     const [ready, setReady] = useState(false);
     const [checking, setChecking] = useState(true);
@@ -21,6 +27,7 @@ export default function DaniContactGate({ children }: { children: ReactNode }) {
     const [memoryConsent, setMemoryConsent] = useState(false);
     const [challengeId, setChallengeId] = useState<string | null>(null);
     const [verificationCode, setVerificationCode] = useState('');
+    const [selectedHint, setSelectedHint] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -362,9 +369,43 @@ export default function DaniContactGate({ children }: { children: ReactNode }) {
                             {submitting === 'guest' ? 'Opening Dani...' : 'Continue as a guest'}
                             {submitting !== 'guest' && <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" />}
                         </button>}
+                        {!challengeId && (
+                            <div className={`${styles.entryHints} mt-4 border-t border-[#c9c3b4]/80 pt-3.5`} data-dani-opener-hints>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <p className={`${styles.mono} text-[9px] font-bold uppercase tracking-[0.15em] text-[#5d645d]`}>
+                                        Try asking Dani once you connect
+                                    </p>
+                                    {selectedHint && (
+                                        <span className={`${styles.mono} text-[9px] font-semibold text-[#126e64]`}>
+                                            Great first question
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                    {DANI_OPENER_HINTS.map(hint => {
+                                        const isSelected = selectedHint === hint;
+                                        return (
+                                            <button
+                                                key={hint}
+                                                type="button"
+                                                aria-pressed={isSelected}
+                                                onClick={() => setSelectedHint(current => current === hint ? null : hint)}
+                                                className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#126e64] ${isSelected ? 'border-[#126e64] bg-[#e1ebe3] text-[#126e64]' : 'border-[#c9c3b4] bg-white/55 text-[#313936] hover:border-[#126e64]/65 hover:bg-white/85'}`}
+                                            >
+                                                &ldquo;{hint}&rdquo;
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
                         <p id="dani-session-privacy" className={`${styles.entryPrivacy} mt-4 flex max-w-[42rem] gap-2.5 text-[11px] leading-5 text-[#626861]`}>
                             <LockKeyhole aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#126e64]" />
-                            <span>Dani is an AI. Your typed address stays outside her spoken context. Returning memory is email-verified, optional, separately consented, and limited to reviewed notes. Sessions may be transcribed for requested follow-up. Do not share secrets or sensitive records.</span>
+                            <span>
+                                Dani is an AI. Your typed address stays outside her spoken context.
+                                {memoryAvailable ? ' Returning memory is email-verified, optional, separately consented, and limited to reviewed notes.' : ''}
+                                {' '}Sessions may be transcribed for requested follow-up. Do not share secrets or sensitive records.
+                            </span>
                         </p>
                     </div>
                 </div>

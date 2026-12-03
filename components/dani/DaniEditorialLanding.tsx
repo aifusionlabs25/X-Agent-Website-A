@@ -127,6 +127,48 @@ export default function DaniEditorialLanding({
                             <Link href="/demo/dani" className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-[3px] bg-[#126e64] px-6 text-sm font-extrabold text-white shadow-[0_14px_34px_rgba(18,110,100,.16)] transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-[#0d5d54] hover:shadow-[0_18px_40px_rgba(18,110,100,.22)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d55538] motion-reduce:transform-none"><RotateCcw aria-hidden="true" size={17} /> Start another session</Link>
                             <Link href="/" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-[3px] border border-[#a9a292] px-6 text-sm font-extrabold text-[#151b19] transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-[#126e64] hover:bg-white/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] motion-reduce:transform-none">Explore AI Fusion Labs</Link>
                         </div>
+
+                        <div className="mt-7 rounded-[5px] border border-[#c9c3b4] bg-white/55 p-4 sm:p-5" data-dani-post-session-next>
+                            <p className={`${styles.mono} text-[9px] font-bold uppercase tracking-[0.16em] text-[#126e64]`}>
+                                Next in the studio
+                            </p>
+                            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <Link
+                                    href="/agents/evan"
+                                    className="group flex flex-col justify-between rounded-[4px] border border-[#c9c3b4] bg-[#f8f4e9]/85 p-3.5 transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-[#126e64] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#126e64] motion-reduce:transform-none"
+                                >
+                                    <div>
+                                        <p className="text-sm font-extrabold text-[#151b19] group-hover:text-[#126e64]">
+                                            Try Evan&apos;s Live Move Planner
+                                        </p>
+                                        <p className="mt-1 text-xs leading-5 text-[#626861]">
+                                            Watch a live agent capture stops, stairs, and inventory onto a real-time route map.
+                                        </p>
+                                    </div>
+                                    <span className={`${styles.mono} mt-3 inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-[#126e64]`}>
+                                        Open Evan <ArrowRight aria-hidden="true" size={12} />
+                                    </span>
+                                </Link>
+
+                                <Link
+                                    href="/#beta-signup"
+                                    className="group flex flex-col justify-between rounded-[4px] border border-[#c9c3b4] bg-[#f8f4e9]/85 p-3.5 transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-[#126e64] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#126e64] motion-reduce:transform-none"
+                                >
+                                    <div>
+                                        <p className="text-sm font-extrabold text-[#151b19] group-hover:text-[#126e64]">
+                                            Explore a Founder Pilot
+                                        </p>
+                                        <p className="mt-1 text-xs leading-5 text-[#626861]">
+                                            3 slots max. Go from Fit Call to a 48-hour branded preview and Week 2 live embed.
+                                        </p>
+                                    </div>
+                                    <span className={`${styles.mono} mt-3 inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-[#d55538]`}>
+                                        Request a slot <ArrowRight aria-hidden="true" size={12} />
+                                    </span>
+                                </Link>
+                            </div>
+                        </div>
+
                         <DaniMemoryControls placement="inline" />
                         <div className={`${styles.mono} mt-8 border-t border-[#c9c3b4] pt-4 text-[9px] font-semibold uppercase leading-5 tracking-[0.1em] text-[#626861] sm:text-[10px]`}><p>Follow-up · Sent only when requested &nbsp; / &nbsp; No CRM update or commercial commitment was made</p></div>
                     </div>

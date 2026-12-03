@@ -2,75 +2,95 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import styles from './StudioEditorial.module.css';
 
 const faqs = [
     {
-        question: 'What makes X Agents different from other AI chatbots?',
-        answer: 'X Agents deliver lifelike, real-time video and voice interactions—not just text. Agents are configured with approved business information and workflow-specific instructions for sales, operations, and service.',
+        question: 'What makes an X Agent different from a standard website chatbot?',
+        answer: 'X Agents combine real-time voice and video presence with live on-screen working surfaces—like a Move Planner, Legal Pad, or SDR Workbench—followed by a structured same-night email handoff to your inbox.',
     },
     {
-        question: 'How do you reduce inaccurate answers?',
-        answer: 'We use curated business information, scoped instructions, and testing to reduce inaccurate answers. AI can still make mistakes, so important information should be verified by a person. These safeguards do not guarantee error-free responses.',
+        question: 'How do you keep answers grounded and reduce mistakes?',
+        answer: 'Every agent is scoped around approved business knowledge, explicit workflow boundaries, and structured testing. AI can still make mistakes, so important information, quotes, schedules, and legal or operational commitments should always be verified by a person.',
     },
     {
-        question: 'What integrations are supported?',
-        answer: 'X Agents connect to your existing tools via webhooks and API — including popular CRMs, email platforms, and custom integrations. You can also embed agents on any website using a single iframe or our JavaScript SDK.',
+        question: 'Are the showcase agents live client deployments?',
+        answer: 'No. AI Fusion Labs is a pre-revenue, founder-led studio. Every agent featured on this site is a working studio demonstration built to let you experience real voice, live on-screen tools, and email handoffs firsthand.',
     },
     {
-        question: 'How fast can I deploy an agent?',
-        answer: 'Most pilot builds are completed within 2–4 weeks from kickoff, depending on complexity. Simpler workflows move faster, while enterprise integrations with custom training may take a bit longer.',
+        question: 'How does the Founder Pilot work, and why is it capped at 3 slots?',
+        answer: 'We cap the Founder Pilot at three slots so every partner works directly with the founder: a 30-minute Fit Call, a 48-hour branded preview, Week 2 go-live via a 5–15 minute embed snippet, weekly 15-minute tuning, and a Day 90 review.',
     },
     {
-        question: 'What\'s the pilot process?',
-        answer: 'We start with a 30-minute discovery call to map your workflow pains. From there, we scope the build, configure your agent with a custom Knowledge Bank, integrate with your tools, and deploy to production. You get full analytics and lead intelligence from day one.',
+        question: 'Do I have to hand over website passwords or rebuild my site?',
+        answer: 'Never. We never ask for website or CMS passwords. Going live takes a small embed snippet your team or webmaster can drop in within 5 to 15 minutes.',
     },
     {
-        question: 'Is my data private and secure?',
-        answer: 'Absolutely. All Knowledge Banks are private to your organization. Conversations can be processed locally or via enterprise-grade encrypted APIs. We never share client data, and all transcripts are stored securely with configurable retention policies.',
+        question: 'How are visitor privacy and session boundaries handled?',
+        answer: 'Sessions clearly disclose that visitors are speaking with an AI, keep optional email recaps explicitly consented, and advise visitors not to share passwords, payment cards, or sensitive regulated records.',
     },
 ];
 
 export default function FAQSection() {
-    const [openIndex, setOpenIndex] = useState<number | null>(null);
+    const [openIndex, setOpenIndex] = useState<number | null>(0);
 
     const toggle = (index: number) => {
         setOpenIndex(openIndex === index ? null : index);
     };
 
     return (
-        <section id="faq" className="bg-zinc-950 py-24 px-8">
-            <div className="max-w-screen-md mx-auto">
-                <div className="text-center mb-16">
-                    <p className="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-3">FAQ</p>
-                    <h2 className="text-white text-3xl md:text-4xl font-bold mb-4">
+        <section
+            id="faq"
+            aria-labelledby="faq-heading"
+            className={`${styles.root} ${styles.paperDeep} border-b border-[#c9c3b4] px-5 py-20 sm:px-8 sm:py-24`}
+        >
+            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,.78fr)_minmax(0,1.22fr)] lg:gap-14">
+                <div>
+                    <div className="mb-4 h-[2px] w-12 bg-[#d55538]" aria-hidden="true" />
+                    <p className={`${styles.mono} text-[10px] font-bold uppercase tracking-[0.17em] text-[#126e64]`}>
+                        Straight Answers
+                    </p>
+                    <h2
+                        id="faq-heading"
+                        className={`${styles.display} mt-3 text-[clamp(2.2rem,4.4vw,3.4rem)] font-semibold leading-[0.96] tracking-[-0.045em] text-[#151b19]`}
+                    >
                         Frequently Asked Questions
                     </h2>
+                    <p className="mt-4 max-w-sm text-sm leading-6 text-[#5d645d]">
+                        Plain answers about how studio demos work, what the Founder Pilot includes, and where human review stays in charge.
+                    </p>
                 </div>
 
-                <div className="space-y-3">
-                    {faqs.map((faq, index) => (
-                        <div
-                            key={index}
-                            className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden transition-colors hover:border-zinc-700"
-                        >
-                            <button
-                                onClick={() => toggle(index)}
-                                className="w-full flex items-center justify-between px-6 py-5 text-left"
-                            >
-                                <span className="text-white text-sm font-medium pr-4">{faq.question}</span>
-                                <ChevronDown
-                                    size={18}
-                                    className={`text-zinc-500 shrink-0 transition-transform duration-200 ${openIndex === index ? 'rotate-180' : ''
-                                        }`}
-                                />
-                            </button>
-                            {openIndex === index && (
-                                <div className="px-6 pb-5">
-                                    <p className="text-zinc-400 text-sm leading-relaxed">{faq.answer}</p>
-                                </div>
-                            )}
-                        </div>
-                    ))}
+                <div className="divide-y divide-[#c9c3b4] border-y border-[#c9c3b4]">
+                    {faqs.map((faq, index) => {
+                        const isOpen = openIndex === index;
+                        return (
+                            <div key={faq.question} className="bg-transparent">
+                                <button
+                                    type="button"
+                                    onClick={() => toggle(index)}
+                                    aria-expanded={isOpen}
+                                    className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#126e64]"
+                                >
+                                    <span className="text-[15px] font-bold leading-snug text-[#151b19]">
+                                        {faq.question}
+                                    </span>
+                                    <ChevronDown
+                                        aria-hidden="true"
+                                        size={18}
+                                        className={`shrink-0 text-[#126e64] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                                    />
+                                </button>
+                                {isOpen && (
+                                    <div className="pb-5 pr-8">
+                                        <p className="text-sm leading-7 text-[#4c534d]">
+                                            {faq.answer}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </section>

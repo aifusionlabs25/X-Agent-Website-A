@@ -1,19 +1,16 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
 import './ai-transparency.css';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import AITransparencyNotice from '@/components/layout/AITransparencyNotice';
 
-const inter = Inter({ subsets: ['latin'] });
-
 export const metadata: Metadata = {
-  title: 'X Agents by AI Fusion Labs — Autonomous AI for SMB Automation',
-  description: 'X Agents: Lifelike AI for sales/ops automation. Beta pilots for SMBs—join now.',
+  title: 'AI Fusion Labs · X Agents — Live Voice & Video AI Studio',
+  description: 'Working studio demonstrations of real-time voice and video X Agents with live on-screen workflows and structured same-night email handoffs.',
   openGraph: {
-    title: 'X Agents by AI Fusion Labs — Autonomous AI for SMB Automation',
-    description: 'Explore lifelike AI agents for sales and operations, with real-time voice, video, and business-tool integrations.',
+    title: 'AI Fusion Labs · X Agents — Live Voice & Video AI Studio',
+    description: 'Explore working studio demonstrations of real-time voice and video AI agents with live on-screen workflows and same-night email handoffs.',
     siteName: 'AI Fusion Labs',
   },
 };
@@ -25,7 +22,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${inter.className} bg-zinc-950 text-white antialiased`}>
+      <body className="bg-[#f8f4e9] text-[#151b19] antialiased">
         <SiteHeader />
         {children}
         <SiteFooter />

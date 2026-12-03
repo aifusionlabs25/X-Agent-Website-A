@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ArrowRight } from 'lucide-react';
+import styles from '@/components/home/StudioEditorial.module.css';
 
 export default function SiteHeader() {
     const pathname = usePathname();
@@ -13,27 +15,41 @@ export default function SiteHeader() {
     ) return null;
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50">
-            {/* Subtle Gradient fade from black to transparent for text legibility */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-transparent pointer-events-none h-32" />
-            <div className="relative flex items-center justify-between px-6 md:px-8 py-4 max-w-screen-2xl mx-auto">
-
-                <Link href="/" className="flex items-center gap-3 group">
-                    {/* Logo removed per user request */}
+        <header className={`${styles.root} sticky top-0 left-0 right-0 z-50 border-b border-[#c9c3b4]/85 bg-[#f8f4e9]/92 backdrop-blur-md`}>
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+                <Link
+                    href="/"
+                    className={`${styles.mono} inline-flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#151b19] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] sm:text-[11px]`}
+                >
+                    <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#d55538]" />
+                    <span>AI FUSION LABS · X AGENTS</span>
                 </Link>
 
-                {/* Nav */}
-                <nav className="flex items-center gap-4 md:gap-6 text-sm text-zinc-100 drop-shadow-md font-medium">
-                    <Link href="#agents" className="hover:text-white transition-colors hidden sm:inline">Agents</Link>
-                    <Link href="#specs" className="hover:text-white transition-colors hidden sm:inline">Technology</Link>
-                    <Link href="#how-it-works" className="hover:text-white transition-colors hidden md:inline">How It Works</Link>
-                    {/* <Link href="#pricing" className="hover:text-white transition-colors hidden md:inline">Pricing</Link> */}
-                    <Link href="#faq" className="hover:text-white transition-colors hidden lg:inline">FAQ</Link>
+                <nav aria-label="Primary navigation" className="flex items-center gap-5 text-[13px] font-semibold text-[#3a423e] sm:gap-7">
                     <Link
-                        href="#beta-signup"
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2 rounded-md text-sm transition-colors"
+                        href="/#agents"
+                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] sm:inline"
                     >
-                        Join Beta
+                        Studio Demos
+                    </Link>
+                    <Link
+                        href="/#founder-pilot"
+                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] md:inline"
+                    >
+                        Founder Pilot
+                    </Link>
+                    <Link
+                        href="/#faq"
+                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] lg:inline"
+                    >
+                        FAQ
+                    </Link>
+                    <Link
+                        href="/agents/dani"
+                        className="group inline-flex min-h-10 items-center gap-2 rounded-[3px] bg-[#126e64] px-4 py-2 text-xs font-extrabold tracking-[0.02em] text-white shadow-[0_8px_22px_rgba(18,110,100,.18)] transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-[#0d5d54] hover:shadow-[0_12px_26px_rgba(18,110,100,.24)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d55538] motion-reduce:transform-none sm:px-5 sm:text-[13px]"
+                    >
+                        Talk to Dani
+                        <ArrowRight aria-hidden="true" size={14} className="transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
                     </Link>
                 </nav>
             </div>
