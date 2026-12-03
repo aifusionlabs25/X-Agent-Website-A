@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "folderName": "Dani AI Solutions Director Anam KB 2026-12-03 v6",
+  "toolName": "Knowledge_Dani_AI_Solutions_Director",
+  "liveGroupId": "7ef70f1d-51d1-4579-88c8-a6b26bca9fd2",
+  "liveToolId": "312d939d-8e3f-45f5-aab1-b2b63fb5022b",
+  "bundleSha256": "481b1e13604cb320186e9b0444ae320bd04659ce6b7e8ecd6064376102a6d0d6",
+  "documents": [
+    "01_ai_fusion_labs_and_founder.md",
+    "02_x_agents_and_x_factory.md",
+    "03_platform_modules_and_follow_through.md",
+    "04_x_agent_roster_studio_demos.md",
+    "05_founder_pilot_and_commercials.md",
+    "06_solution_fit_and_when_to_say_no.md",
+    "07_build_vs_buy_and_peer_builders.md",
+    "08_security_privacy_and_boundaries.md"
+  ],
+  "documentFingerprints": {
+    "01_ai_fusion_labs_and_founder.md": {
+      "bytes": 3887,
+      "sha256": "f352f635e93d5a9d11ad3dcc91dc9d3137a0b9c1e2270e2ee99675cf88c34fcc"
+    },
+    "02_x_agents_and_x_factory.md": {
+      "bytes": 2257,
+      "sha256": "103bbefff19a7e2a1cae7b18f0ac02a41a59fd8ae27dca1e33f448588457caea"
+    },
+    "03_platform_modules_and_follow_through.md": {
+      "bytes": 2133,
+      "sha256": "e29172e6a8678ca15611da5034cb5f7d1b5c2a83859a1fab22cdf3baf6c0af2c"
+    },
+    "04_x_agent_roster_studio_demos.md": {
+      "bytes": 3151,
+      "sha256": "f24ca5e9f98fa3757952f70b32bc306ad54158f91472bc770cf341c55cc932fa"
+    },
+    "05_founder_pilot_and_commercials.md": {
+      "bytes": 2535,
+      "sha256": "f1a0e59d71f77bdf1f0b6ae59aae8c4560ca1b5f865d6db7ff4e50125ea19d4b"
+    },
+    "06_solution_fit_and_when_to_say_no.md": {
+      "bytes": 1648,
+      "sha256": "23c9dae10605ad54cd51cd8a4e28184ac4dcd76cbe84ad43b72f3fb1a573974b"
+    },
+    "07_build_vs_buy_and_peer_builders.md": {
+      "bytes": 1825,
+      "sha256": "a6efb5df6ba6ece5d501bd3dd031d13428b0629ec878266db8dbccecde15d68d"
+    },
+    "08_security_privacy_and_boundaries.md": {
+      "bytes": 1576,
+      "sha256": "9ce1435901f242ef7d06e92df30f10eae76b66f64229c0bc69626b6512ca3af5"
+    }
+  }
+}

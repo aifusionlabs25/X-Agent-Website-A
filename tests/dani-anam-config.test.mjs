@@ -153,49 +153,32 @@ test('Dani live readiness is bounded, no-store, and does not expose the API key'
     assert.doesNotMatch(JSON.stringify(result), /dani-test-secret/);
 });
 
-test('managed Dani prompt covers AI solution discovery, native meeting behavior, action honesty, and website email boundaries', () => {
+test('managed Dani prompt covers AI solution discovery, white-label rules, pre-revenue honesty, and website email boundaries', () => {
     assert.notEqual(normalizedSha256(previousPrompt), DANI_EXPECTED_PROMPT_SHA256);
     assert.equal(normalizedSha256(prompt), manifest.promptSha256);
     assert.equal(manifest.promptSha256, DANI_EXPECTED_PROMPT_SHA256);
     for (const marker of DANI_REQUIRED_PROMPT_MARKERS) assert.ok(prompt.includes(marker));
     assert.doesNotMatch(prompt, /\bDanny\b|Sales Technician/i);
     assert.match(prompt, /You are Dani, the AI Solutions Director/i);
-    assert.match(prompt, /X Agents are AI Fusion Labs' flagship product, but they are not the answer to every problem/i);
-    assert.match(prompt, /Use this order of authority/i);
-    assert.match(prompt, /Live voice contract - highest priority/i);
+    assert.match(prompt, /warm executive peer/i);
+    assert.match(prompt, /interviewee, not the interviewer/i);
+    assert.match(prompt, /Live voice contract/i);
     assert.match(prompt, /render your own name as "Dannie"[\s\S]*pronounced "DAN-ee," rhyming with "Annie," never "Donnie\."/i);
     assert.match(prompt, /Avoid the ambiguous noun "lead"[\s\S]*sales prospect[\s\S]*past tense "led\."/i);
-    assert.match(prompt, /roughly 15 to 30 spoken words by default/i);
-    assert.match(prompt, /Forty words is a hard ceiling/i);
+    assert.match(prompt, /roughly 15 to 35 spoken words by default/i);
     assert.match(prompt, /Never end two consecutive replies with questions/i);
-    assert.match(prompt, /Observed behavior corrections - mandatory/i);
-    assert.match(prompt, /If someone is skeptical of avatars, separate the workflow from the interface/i);
-    assert.match(prompt, /Treat an in-house build as a credible option/i);
-    assert.match(prompt, /Never say an introduction to Rob can move forward/i);
-    assert.match(prompt, /honest range.*ballpark.*best guess/is);
-    assert.match(prompt, /low five figures.*mid six figures.*a few weeks/is);
-    assert.match(prompt, /An ambitious team can combine models, APIs, retrieval, workflow frameworks/i);
-    assert.match(prompt, /ends mid-thought.*or did I.*skip_turn/is);
-    assert.match(prompt, /Non-negotiable claim gate/i);
-    assert.match(prompt, /self-service or no-code X Agent sandbox/i);
-    assert.match(prompt, /free pilot or trial/i);
-    assert.match(prompt, /implementation in a few hours/i);
+    assert.match(prompt, /White-label discipline/i);
+    assert.match(prompt, /Pre-revenue honesty/i);
+    assert.match(prompt, /Never quote dollar amounts, monthly rates, or custom timelines/i);
+    assert.match(prompt, /Want me to set that up with him\?/i);
     assert.match(prompt, /Never guess a participant's name/i);
-    assert.match(prompt, /Do not state that an avatar builds trust/i);
-    assert.match(prompt, /Ask at most one meaningful question/i);
-    assert.match(prompt, /After a question is answered, prefer a useful statement and silence/i);
-    assert.match(prompt, /periodically ask one brief discovery question/i);
-    assert.match(prompt, /what kinds of companies the visitor typically connects with/i);
-    assert.match(prompt, /I can't confirm the specifics, but I can outline what would need to be scoped/i);
-    assert.match(prompt, /If you'd like to explore the fit, I can outline what a discovery call would need to cover/i);
-    assert.match(prompt, /let's wrap up.*Call `end_dani_session` without confirmation/is);
+    assert.match(prompt, /let's wrap up[\s\S]*end_dani_session/i);
     assert.match(prompt, /Knowledge_Dani_AI_Solutions_Director/);
     assert.match(prompt, /Retrieval does not take a business action/i);
-    assert.match(prompt, /Anam group-call mode controls joining and name-gated participation/i);
-    assert.match(prompt, /do not call `end_dani_session` based on a participant's farewell/i);
+    assert.match(prompt, /Never call `end_dani_session` in a group meeting/i);
     assert.match(prompt, /send_dani_follow_up_email/);
     assert.match(prompt, /confirm_dani_live_identity/);
-    assert.match(prompt, /Never call this tool in an Anam group meeting/i);
+    assert.match(prompt, /Never call this tool in a group meeting/i);
     assert.match(prompt, /email_queued/);
     const memoryStart = prompt.indexOf('<!-- DANI_RETURNING_MEMORY_START -->');
     const memoryEnd = prompt.indexOf('<!-- DANI_RETURNING_MEMORY_END -->');
@@ -248,10 +231,10 @@ test('Dani end-session tool is dedicated, parameterless, and replaces built-in e
     assert.equal(Object.hasOwn(manifest.systemToolIds, 'end_call'), false);
 });
 
-test('managed Dani KB is an exact thirteen-file, hashed, public-safe AI solutions allowlist', async () => {
+test('managed Dani KB is an exact eight-file, hashed, white-labeled, public-safe AI solutions allowlist', async () => {
     const filenames = (await readdir(new URL('knowledge/', knowledgeManifestUrl))).sort();
     assert.deepEqual(filenames, [...knowledgeManifest.documents].sort());
-    assert.equal(filenames.length, 13);
+    assert.equal(filenames.length, 8);
     const fingerprints = [];
     for (const filename of knowledgeManifest.documents) {
         const content = await readFile(new URL(`knowledge/${filename}`, knowledgeManifestUrl), 'utf8');
@@ -265,43 +248,37 @@ test('managed Dani KB is an exact thirteen-file, hashed, public-safe AI solution
             { bytes: fingerprint.bytes, sha256: fingerprint.sha256 },
             knowledgeManifest.documentFingerprints[filename],
         );
-        assert.match(content, /Verified: 2026-08-(?:09|10)/);
+        assert.match(content, /Verified: 2026-12-03/);
         assert.doesNotMatch(content, /\bDanny\b|Sales Technician/i);
+        assert.doesNotMatch(
+            content,
+            /\b(?:Anam|Tavus|Resend|AgentMail|Vercel|OpenAI|Qwen|ElevenLabs|Victor|Scott|Knowles|299|199|38 threads)\b/i,
+        );
     }
     assert.equal(normalizedSha256(JSON.stringify(fingerprints)), knowledgeManifest.bundleSha256);
-    const proof = await readFile(new URL('knowledge/05_demo_portfolio_and_evidence.md', knowledgeManifestUrl), 'utf8');
-    assert.doesNotMatch(proof, /Salesforce|Aberdeen|Vidyard|EyeView|Salesloft|Drift|Wistia/i);
-    assert.match(proof, /not customer case studies/i);
-    const meeting = await readFile(new URL('knowledge/08_meeting_participation_playbook.md', knowledgeManifestUrl), 'utf8');
-    const followUp = await readFile(new URL('knowledge/09_post_call_follow_up_boundaries.md', knowledgeManifestUrl), 'utf8');
-    const founder = await readFile(new URL('knowledge/10_ai_fusion_labs_founder_public_profile.md', knowledgeManifestUrl), 'utf8');
-    const claimControl = await readFile(new URL('knowledge/11_claim_control_and_safe_hypotheticals.md', knowledgeManifestUrl), 'utf8');
-    const liveVoice = await readFile(new URL('knowledge/12_live_voice_and_commercial_pressure.md', knowledgeManifestUrl), 'utf8');
-    assert.match(meeting, /silent until addressed by its display name/i);
-    assert.match(followUp, /native Anam meeting/i);
-    assert.match(followUp, /exactly-once/i);
-    assert.match(founder, /Rob Vicks is the founder of AI Fusion Labs/);
-    assert.match(founder, /professional context statement, not a personal biography/i);
-    assert.match(founder, /do not speculate/i);
-    assert.match(founder, /family information|health information|private contact information/i);
-    assert.doesNotMatch(founder, /founded in \d{4}|headquartered in|graduated from|married to/i);
-    assert.match(claimControl, /self-service or no-code X Agent sandbox/i);
-    assert.match(claimControl, /free pilot, free trial, or zero-cost/i);
-    assert.match(claimControl, /setup, integration, or deployment in a few hours/i);
-    assert.match(claimControl, /Never guess a participant's name/i);
-    assert.match(claimControl, /Reduced manual effort is a hypothesis/i);
-    assert.match(liveVoice, /roughly 15 to 30 spoken words/i);
-    assert.match(liveVoice, /Forty words is a hard ceiling/i);
-    assert.match(liveVoice, /must not end two consecutive replies with questions/i);
-    assert.match(liveVoice, /An internal build is a credible option/i);
-    assert.match(liveVoice, /cannot accept the introduction, confirm Rob's availability/i);
-    assert.match(liveVoice, /low five figures.*mid six figures.*four to six weeks.*eight to ten weeks/is);
-    assert.match(liveVoice, /They could build something similar/i);
-    assert.match(liveVoice, /SaaS founder.*conference operator.*healthcare/is);
-    assert.match(liveVoice, /proactive does not mean asking a question after every answer/i);
-    assert.match(liveVoice, /Professional uncertainty names the boundary and the useful next step/i);
-    assert.match(liveVoice, /discovery call would need to cover/i);
-    assert.match(liveVoice, /do not fill the answer with an industry estimate/i);
+    const founder = await readFile(new URL('knowledge/01_ai_fusion_labs_and_founder.md', knowledgeManifestUrl), 'utf8');
+    const xFactory = await readFile(new URL('knowledge/02_x_agents_and_x_factory.md', knowledgeManifestUrl), 'utf8');
+    const modules = await readFile(new URL('knowledge/03_platform_modules_and_follow_through.md', knowledgeManifestUrl), 'utf8');
+    const roster = await readFile(new URL('knowledge/04_x_agent_roster_studio_demos.md', knowledgeManifestUrl), 'utf8');
+    const pilot = await readFile(new URL('knowledge/05_founder_pilot_and_commercials.md', knowledgeManifestUrl), 'utf8');
+    const fit = await readFile(new URL('knowledge/06_solution_fit_and_when_to_say_no.md', knowledgeManifestUrl), 'utf8');
+    const buildVsBuy = await readFile(new URL('knowledge/07_build_vs_buy_and_peer_builders.md', knowledgeManifestUrl), 'utf8');
+    const security = await readFile(new URL('knowledge/08_security_privacy_and_boundaries.md', knowledgeManifestUrl), 'utf8');
+    assert.match(founder, /Rob Vicks/);
+    assert.match(founder, /Crested Butte/i);
+    assert.match(founder, /pre-revenue/i);
+    assert.match(xFactory, /X Factory/);
+    assert.match(xFactory, /S1 Atlas Intake[\s\S]*S7 Live Voice Deployment/);
+    assert.match(modules, /Move Planner/);
+    assert.match(modules, /aifusionlabs\.app/);
+    assert.match(roster, /working studio demonstration/i);
+    assert.match(roster, /Evan[\s\S]*James[\s\S]*Amy[\s\S]*Dani[\s\S]*Nina/);
+    assert.match(pilot, /one-time build plus a monthly rate/i);
+    assert.match(pilot, /three slots max/i);
+    assert.match(pilot, /never takes a website password/i);
+    assert.match(fit, /flagship, not the answer to every problem/i);
+    assert.match(buildVsBuy, /credible option/i);
+    assert.match(security, /never asks visitors for passwords/i);
 });
 
 test('Dani red-team QA preserves the observed Boardy interview failure cases', async () => {
