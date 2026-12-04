@@ -393,7 +393,7 @@ if (livePromptSha256 !== personaManifest.promptSha256) {
     failures.push(`prompt hash ${livePromptSha256}; raw=${liveRawPrompt.length}; managed=${liveManagedPrompt.length}; headings=${JSON.stringify(liveToolHeadingLines)}`);
 }
 if (persona.initialMessage !== personaManifest.initialMessage) failures.push('initial message');
-if (persona.skipGreeting !== false) failures.push('skip greeting');
+if (persona.skipGreeting !== true) failures.push('skip greeting');
 if (persona.uninterruptibleGreeting !== false) failures.push('interruptible greeting');
 if (persona.languageCode !== personaManifest.expectedLanguageCode) failures.push('language');
 if (persona.zeroDataRetention !== personaManifest.zeroDataRetention) failures.push('session data retention');

@@ -473,6 +473,11 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
 
         let daniMuted = false;
         let daniLiveStatus: 'connecting' | 'listening' | 'speaking' = 'connecting';
+        let daniWarmupRevealTimer: number | null = null;
+        let daniGreetingTimer: number | null = null;
+        let daniGreetingHandled = false;
+        const DANI_WARMUP_MS = 1_800;
+        const DANI_INITIAL_GREETING = "Hi, I'm Dannie with AI Fusion Labs. What are you working through?";
         const emitDaniSessionState = () => {
             if (personaId !== DANI_PERSONA_ID || !isMounted) return;
             window.dispatchEvent(new CustomEvent('xagent:dani-session-state', {
@@ -1170,9 +1175,28 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     evanDemoClock?.start();
                     applyMemoryPolicy();
                     applyEvanHandoffPolicy();
-                    if (isDani && daniLiveStatus === 'connecting') {
-                        daniLiveStatus = 'listening';
-                        emitDaniSessionState();
+                    if (isDani) {
+                        if (daniWarmupRevealTimer === null) {
+                            daniWarmupRevealTimer = window.setTimeout(() => {
+                                daniWarmupRevealTimer = null;
+                                if (!isMounted || closeHandled) return;
+                                setIsConnecting(false);
+                                if (daniLiveStatus === 'connecting') {
+                                    daniLiveStatus = 'listening';
+                                    emitDaniSessionState();
+                                }
+                                if (!daniGreetingHandled && transcriptRef.current.length === 0) {
+                                    daniGreetingTimer = window.setTimeout(() => {
+                                        daniGreetingTimer = null;
+                                        if (!isMounted || closeHandled || daniGreetingHandled || transcriptRef.current.length > 0 || publicAudioBlocked) return;
+                                        daniGreetingHandled = true;
+                                        void anamClient.talk(DANI_INITIAL_GREETING)
+                                            .catch(() => console.error('[Dani Anam] Delayed opening greeting was not confirmed'));
+                                    }, 250);
+                                }
+                            }, DANI_WARMUP_MS);
+                        }
+                        return;
                     }
                     if (isMounted) setIsConnecting(false);
                 };
@@ -1392,6 +1416,13 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                             .catch(() => console.error('[Amy Anam] Unsafe-output recovery was not confirmed'));
                     };
                     const normalizedRole = transcriptRole(messageEvent.role);
+                    if (isDani && messageEvent.content.trim()) {
+                        daniGreetingHandled = true;
+                        if (daniGreetingTimer !== null) {
+                            window.clearTimeout(daniGreetingTimer);
+                            daniGreetingTimer = null;
+                        }
+                    }
                     if (normalizedRole === 'agent' && messageEvent.content.trim()) {
                         evanResponseRecovery?.agentResponseStarted();
                     }
@@ -2369,6 +2400,12 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
             if (daniUnsafeOutputRecoveryTimer !== null) {
                 window.clearTimeout(daniUnsafeOutputRecoveryTimer);
             }
+            if (daniWarmupRevealTimer !== null) {
+                window.clearTimeout(daniWarmupRevealTimer);
+            }
+            if (daniGreetingTimer !== null) {
+                window.clearTimeout(daniGreetingTimer);
+            }
             removeClientListeners?.();
             removeIdentityToolHandler?.();
             removeEmailToolHandler?.();
@@ -2433,7 +2470,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     <div className="flex flex-col items-center space-y-4">
                         <div className={`h-12 w-12 animate-spin rounded-full border-4 ${evanPlannerEnabled ? 'border-[#5d24d6]/40 border-t-[#ffc857]' : 'border-zinc-700 border-t-white'}`}></div>
                         <p className={`animate-pulse text-sm uppercase tracking-widest ${evanPlannerEnabled ? 'text-[#ffdc8a]' : 'text-white'}`}>
-                            {evanPlannerEnabled ? 'Preparing your Mullins concierge…' : 'Establishing Neural Link...'}
+                            {evanPlannerEnabled ? 'Preparing your Mullins concierge…' : personaId === DANI_PERSONA_ID ? 'Preparing studio stream…' : 'Establishing Neural Link...'}
                         </p>
                     </div>
                 </div>

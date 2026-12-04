@@ -757,7 +757,7 @@ await anam(`/personas/${personaManifest.personaId}`, {
         description: managedPersonaDescription,
         systemPrompt: prompt,
         initialMessage: personaManifest.initialMessage,
-        skipGreeting: false,
+        skipGreeting: true,
         uninterruptibleGreeting: false,
         languageCode: personaManifest.expectedLanguageCode,
         toolIds: nextToolIds,
@@ -809,7 +809,7 @@ async function verifyProviderReadback() {
     if (llmIdOf(persona) !== personaManifest.expectedLlmId) failures.push('llmId');
     if (normalizedSha256(managedPromptOf(persona.brain?.systemPrompt ?? '')) !== personaManifest.promptSha256) failures.push('prompt');
     if (persona.initialMessage !== personaManifest.initialMessage) failures.push('initialMessage');
-    if (persona.skipGreeting !== false) failures.push('skipGreeting');
+    if (persona.skipGreeting !== true) failures.push('skipGreeting');
     if (persona.uninterruptibleGreeting !== false) failures.push('uninterruptibleGreeting');
     if (persona.languageCode !== personaManifest.expectedLanguageCode) failures.push('languageCode');
     if (persona.zeroDataRetention !== personaManifest.zeroDataRetention) failures.push('zeroDataRetention');
