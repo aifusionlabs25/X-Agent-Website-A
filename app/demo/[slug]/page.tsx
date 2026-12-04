@@ -10,10 +10,12 @@ import AnamPlayer from '@/components/AnamPlayer';
 import AgentQaChat from '@/components/qa/AgentQaChat';
 import AmyMemoryAccessGate from '@/components/amy/AmyMemoryAccessGate';
 import DaniContactGate from '@/components/dani/DaniContactGate';
+import DaniLiveWorkspace from '@/components/dani/DaniLiveWorkspace';
+import type { DaniLiveTranscriptTurn, DaniWorkspaceTab } from '@/components/dani/DaniLiveWorkspace';
 import daniStyles from '@/components/dani/DaniEditorial.module.css';
 import EvanContactGate from '@/components/evan/EvanContactGate';
 import Link from 'next/link';
-import { LogOut, Mic, MicOff } from 'lucide-react';
+import { FileText, Layers, LogOut, Mic, MicOff, Sparkles } from 'lucide-react';
 
 interface Props {
     params: Promise<{ slug: string }>;
@@ -27,6 +29,8 @@ export default function DemoPage({ params, searchParams }: Props) {
     const router = useRouter();
     const [daniMuted, setDaniMuted] = useState(false);
     const [daniLiveStatus, setDaniLiveStatus] = useState<'connecting' | 'listening' | 'speaking'>('connecting');
+    const [daniWorkspaceTab, setDaniWorkspaceTab] = useState<DaniWorkspaceTab | null>(null);
+    const [daniLiveTurns, setDaniLiveTurns] = useState<DaniLiveTranscriptTurn[]>([]);
 
     const agent = ALL_AGENTS.find((a) => a.slug === slug);
     const isDaniAgent = agent?.slug === 'dani';
@@ -41,9 +45,30 @@ export default function DemoPage({ params, searchParams }: Props) {
                 setDaniLiveStatus(detail.status);
             }
         };
+        const handleDaniTranscriptTurn = (event: Event) => {
+            const detail = (event as CustomEvent<{ role?: 'user' | 'agent'; content?: string; timestamp?: string }>).detail;
+            if (!detail?.content || (detail.role !== 'user' && detail.role !== 'agent')) return;
+            const role = detail.role;
+            const content = detail.content.trim();
+            if (!content) return;
+            const timestamp = detail.timestamp || new Date().toISOString();
+            setDaniLiveTurns((prev) => {
+                const last = prev.at(-1);
+                if (last && last.role === role && last.content === content) return prev;
+                return [...prev.slice(-49), { id: `${timestamp}-${prev.length}`, role, content, timestamp }];
+            });
+        };
         window.addEventListener('xagent:dani-session-state', handleDaniSessionState);
-        return () => window.removeEventListener('xagent:dani-session-state', handleDaniSessionState);
+        window.addEventListener('xagent:dani-transcript-turn', handleDaniTranscriptTurn);
+        return () => {
+            window.removeEventListener('xagent:dani-session-state', handleDaniSessionState);
+            window.removeEventListener('xagent:dani-transcript-turn', handleDaniTranscriptTurn);
+        };
     }, [isDaniAgent, isQaMode]);
+
+    const toggleDaniWorkspace = (tab: DaniWorkspaceTab) => {
+        setDaniWorkspaceTab((prev) => (prev === tab ? null : tab));
+    };
 
     if (!agent) return notFound();
     const isEvan = agent.slug === 'evan';
@@ -188,10 +213,48 @@ export default function DemoPage({ params, searchParams }: Props) {
                             onClick={() => window.dispatchEvent(new Event('xagent:dani-toggle-mute'))}
                             aria-pressed={daniMuted}
                             aria-label={daniMuted ? 'Unmute microphone' : 'Mute microphone'}
-                            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold transition-[transform,background-color,border-color,color] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dbffef] motion-reduce:transform-none sm:text-sm ${daniMuted ? 'border-[#d55538]/65 bg-[#d55538]/25 text-[#ffe1d8] hover:bg-[#d55538]/35' : 'border-white/15 bg-white/[0.07] text-white hover:border-white/30 hover:bg-white/[0.14]'}`}
+                            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2.5 text-xs font-bold transition-[transform,background-color,border-color,color] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dbffef] motion-reduce:transform-none sm:px-4 sm:text-sm ${daniMuted ? 'border-[#d55538]/65 bg-[#d55538]/25 text-[#ffe1d8] hover:bg-[#d55538]/35' : 'border-white/15 bg-white/[0.07] text-white hover:border-white/30 hover:bg-white/[0.14]'}`}
                         >
                             {daniMuted ? <MicOff aria-hidden="true" size={16} /> : <Mic aria-hidden="true" size={16} />}
                             <span>{daniMuted ? 'Unmute' : 'Mute'}</span>
+                        </button>
+
+                        <span aria-hidden="true" className="mx-0.5 hidden h-6 w-px bg-white/14 sm:inline-block" />
+
+                        <button
+                            type="button"
+                            onClick={() => toggleDaniWorkspace('factory')}
+                            aria-pressed={daniWorkspaceTab === 'factory'}
+                            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition-[transform,background-color,border-color] hover:-translate-y-0.5 motion-reduce:transform-none sm:px-3.5 ${daniWorkspaceTab === 'factory' ? 'border-[#77ffb2]/65 bg-[#126e64] text-white' : 'border-white/15 bg-white/[0.07] text-white/90 hover:border-white/30 hover:bg-white/[0.14]'}`}
+                        >
+                            <Layers aria-hidden="true" size={14} />
+                            <span className="hidden md:inline">X Factory</span>
+                            <span className="md:hidden">Build</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => toggleDaniWorkspace('notes')}
+                            aria-pressed={daniWorkspaceTab === 'notes'}
+                            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition-[transform,background-color,border-color] hover:-translate-y-0.5 motion-reduce:transform-none sm:px-3.5 ${daniWorkspaceTab === 'notes' ? 'border-[#77ffb2]/65 bg-[#126e64] text-white' : 'border-white/15 bg-white/[0.07] text-white/90 hover:border-white/30 hover:bg-white/[0.14]'}`}
+                        >
+                            <FileText aria-hidden="true" size={14} />
+                            <span>Notes</span>
+                            {daniLiveTurns.length > 0 && (
+                                <span className="rounded-full bg-[#d55538] px-1.5 py-0.5 text-[10px] leading-none text-white">
+                                    {daniLiveTurns.length}
+                                </span>
+                            )}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => toggleDaniWorkspace('proof')}
+                            aria-pressed={daniWorkspaceTab === 'proof'}
+                            className={`hidden min-h-11 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-[transform,background-color,border-color] hover:-translate-y-0.5 motion-reduce:transform-none sm:inline-flex ${daniWorkspaceTab === 'proof' ? 'border-[#77ffb2]/65 bg-[#126e64] text-white' : 'border-white/15 bg-white/[0.07] text-white/90 hover:border-white/30 hover:bg-white/[0.14]'}`}
+                        >
+                            <Sparkles aria-hidden="true" size={14} />
+                            <span>Proof</span>
                         </button>
 
                         <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-white/14" />
@@ -218,8 +281,12 @@ export default function DemoPage({ params, searchParams }: Props) {
                 )}
             </div>
 
-            {/* The Anam Player takes over the screen */}
-            <div className={`relative h-full w-full ${isEvan ? 'px-4 pb-24 pt-20 sm:px-7 sm:pb-20 sm:pt-20' : ''} ${isQaMode ? 'z-30' : ''}`}>
+            {/* The Anam Player takes over the screen (or shifts smoothly into PiP when Dani's live workspace is open) */}
+            <div
+                className={isDani && !isQaMode && daniWorkspaceTab !== null
+                    ? 'fixed left-4 top-16 z-30 h-40 w-32 overflow-hidden rounded-2xl border border-white/25 bg-[#0b1210] shadow-[0_24px_64px_rgba(0,0,0,.62)] transition-all duration-300 ease-out sm:left-6 sm:top-20 sm:h-56 sm:w-44 lg:left-8 lg:top-20 lg:h-[310px] lg:w-[250px] lg:rounded-[24px]'
+                    : `relative h-full w-full transition-all duration-300 ease-out ${isEvan ? 'px-4 pb-24 pt-20 sm:px-7 sm:pb-20 sm:pt-20' : ''} ${isQaMode ? 'z-30' : ''}`}
+            >
                 {agent.personaId ? (
                     isQaMode ? (
                         <AgentQaChat
@@ -241,6 +308,17 @@ export default function DemoPage({ params, searchParams }: Props) {
                     </div>
                 )}
             </div>
+
+            {isDani && !isQaMode && daniWorkspaceTab !== null && (
+                <div className="pointer-events-none fixed inset-x-0 bottom-24 top-16 z-20 flex px-4 pt-44 sm:px-6 sm:pt-60 lg:bottom-24 lg:top-20 lg:pl-[302px] lg:pr-8 lg:pt-0">
+                    <DaniLiveWorkspace
+                        activeTab={daniWorkspaceTab}
+                        onSelectTab={setDaniWorkspaceTab}
+                        onClose={() => setDaniWorkspaceTab(null)}
+                        turns={daniLiveTurns}
+                    />
+                </div>
+            )}
 
             {/* Cinematic overlay effects */}
             <div className={`pointer-events-none absolute inset-0 z-10 ${isEvan ? 'bg-[radial-gradient(circle_at_center,transparent_42%,rgba(16,7,24,.74)_100%)] ring-1 ring-inset ring-[#ffc857]/15' : isDani ? 'bg-[radial-gradient(circle_at_center,transparent_58%,rgba(5,8,7,.22)_100%)] ring-1 ring-inset ring-white/10' : 'bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]'}`} />

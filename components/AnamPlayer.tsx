@@ -1593,6 +1593,15 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                         if (currentMessageRef.current) {
                             const completedTurn = currentMessageRef.current.trim();
                             recordTurn(messageEvent.role, currentMessageRef.current);
+                            if (isDani && isMounted && completedTurn) {
+                                window.dispatchEvent(new CustomEvent('xagent:dani-transcript-turn', {
+                                    detail: {
+                                        role: transcriptRole(messageEvent.role),
+                                        content: completedTurn,
+                                        timestamp: new Date().toISOString(),
+                                    },
+                                }));
+                            }
                             if (transcriptRole(messageEvent.role) === 'user') {
                                 completedUserTurns = transcriptRef.current.filter((turn) => turn.role === 'user').length;
                                 const completedUserTurn = currentMessageRef.current.trim();
