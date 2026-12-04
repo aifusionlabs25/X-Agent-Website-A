@@ -476,7 +476,8 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
         let daniWarmupRevealTimer: number | null = null;
         let daniGreetingTimer: number | null = null;
         let daniGreetingHandled = false;
-        const DANI_WARMUP_MS = 1_800;
+        const DANI_GREETING_TRIGGER_MS = 1_600;
+        const DANI_REVEAL_DELAY_MS = 2_150;
         const DANI_INITIAL_GREETING = "Hi, I'm Dannie with AI Fusion Labs. What are you working through?";
         const emitDaniSessionState = () => {
             if (personaId !== DANI_PERSONA_ID || !isMounted) return;
@@ -1176,6 +1177,15 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     applyMemoryPolicy();
                     applyEvanHandoffPolicy();
                     if (isDani) {
+                        if (daniGreetingTimer === null && !daniGreetingHandled && transcriptRef.current.length === 0) {
+                            daniGreetingTimer = window.setTimeout(() => {
+                                daniGreetingTimer = null;
+                                if (!isMounted || closeHandled || daniGreetingHandled || transcriptRef.current.length > 0 || publicAudioBlocked) return;
+                                daniGreetingHandled = true;
+                                void anamClient.talk(DANI_INITIAL_GREETING)
+                                    .catch(() => console.error('[Dani Anam] Delayed opening greeting was not confirmed'));
+                            }, DANI_GREETING_TRIGGER_MS);
+                        }
                         if (daniWarmupRevealTimer === null) {
                             daniWarmupRevealTimer = window.setTimeout(() => {
                                 daniWarmupRevealTimer = null;
@@ -1185,16 +1195,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                                     daniLiveStatus = 'listening';
                                     emitDaniSessionState();
                                 }
-                                if (!daniGreetingHandled && transcriptRef.current.length === 0) {
-                                    daniGreetingTimer = window.setTimeout(() => {
-                                        daniGreetingTimer = null;
-                                        if (!isMounted || closeHandled || daniGreetingHandled || transcriptRef.current.length > 0 || publicAudioBlocked) return;
-                                        daniGreetingHandled = true;
-                                        void anamClient.talk(DANI_INITIAL_GREETING)
-                                            .catch(() => console.error('[Dani Anam] Delayed opening greeting was not confirmed'));
-                                    }, 250);
-                                }
-                            }, DANI_WARMUP_MS);
+                            }, DANI_REVEAL_DELAY_MS);
                         }
                         return;
                     }
@@ -2466,7 +2467,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
             )}
 
             {isConnecting && !error && (
-                <div className={`absolute inset-0 z-10 flex items-center justify-center backdrop-blur-sm ${evanPlannerEnabled ? 'bg-[#100718]/88' : 'bg-zinc-950/50'}`}>
+                <div className={`absolute inset-0 z-10 flex items-center justify-center ${evanPlannerEnabled ? 'bg-[#100718]/88 backdrop-blur-sm' : personaId === DANI_PERSONA_ID ? 'bg-[#08100d]' : 'bg-zinc-950/50 backdrop-blur-sm'}`}>
                     <div className="flex flex-col items-center space-y-4">
                         <div className={`h-12 w-12 animate-spin rounded-full border-4 ${evanPlannerEnabled ? 'border-[#5d24d6]/40 border-t-[#ffc857]' : 'border-zinc-700 border-t-white'}`}></div>
                         <p className={`animate-pulse text-sm uppercase tracking-widest ${evanPlannerEnabled ? 'text-[#ffdc8a]' : 'text-white'}`}>
@@ -2491,7 +2492,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     id="persona-video"
                     autoPlay
                     playsInline
-                    className={`${evanPlannerEnabled ? `aspect-video h-auto min-h-0 ${evanPlannerOpen ? 'max-h-[calc(100%-4rem)]' : 'max-h-full'} w-full max-w-[1080px] rounded-2xl object-contain shadow-[0_28px_90px_rgba(0,0,0,.45)]` : personaId === DANI_PERSONA_ID ? 'h-full w-full scale-[.84] origin-center transform-gpu object-contain object-center shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:scale-[.8] lg:scale-[.76] motion-reduce:transform-none' : 'h-full w-full object-contain'} transition-opacity duration-700 ${isConnecting ? 'opacity-0' : 'opacity-100'}`}
+                    className={`${evanPlannerEnabled ? `aspect-video h-auto min-h-0 ${evanPlannerOpen ? 'max-h-[calc(100%-4rem)]' : 'max-h-full'} w-full max-w-[1080px] rounded-2xl object-contain shadow-[0_28px_90px_rgba(0,0,0,.45)]` : personaId === DANI_PERSONA_ID ? 'h-full w-full scale-[.84] origin-center transform-gpu object-contain object-center shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:scale-[.8] lg:scale-[.76] motion-reduce:transform-none' : 'h-full w-full object-contain'} transition-opacity ${personaId === DANI_PERSONA_ID ? 'duration-1000 ease-out' : 'duration-700'} ${isConnecting ? 'opacity-0' : 'opacity-100'}`}
                 />
                 {evanPlannerEnabled && evanPlannerOpen && (
                     <EvanSessionExit placement="picture-in-picture" onExit={onClose} disabled={isFinalizing} />
