@@ -97,7 +97,12 @@ export function detectDaniWorkspaceIntent(
     const text = content.trim();
     if (!text) return null;
 
-    // 1. Explicit X Factory / governed build line discussion
+    // 1. Explicit Live Notes / Legal Pad / Solution Pad (highest priority when requested)
+    if (/\b(?:open\s+(?:the\s+)?live notes?|live notes?|legal pad|take notes?|note[\s-]?taking|solution pad|capture (?:notes?|details?)|show (?:me )?(?:the )?notes?)\b/i.test(text)) {
+        return { tab: 'notes' };
+    }
+
+    // 2. Explicit X Factory / governed build line discussion
     if (/\b(?:x[\s-]?factory|seven[\s-]?stage|7[\s-]?stage|build line|how (?:do )?you build|how (?:an )?x[\s-]?agent(?:s)? (?:is|are) built|multi[\s-]?engine)\b/i.test(text)) {
         let factoryStageIndex = 0;
         if (/\b(?:knowledge bank|bounded knowledge|fail[\s-]?closed)\b/i.test(text)) factoryStageIndex = 1;
@@ -107,11 +112,6 @@ export function detectDaniWorkspaceIntent(
         else if (/\b(?:kill switch|owner approval|test ready|red[\s-]?team)\b/i.test(text)) factoryStageIndex = 5;
         else if (/\b(?:email|recap|follow[\s-]?through|same[\s-]?night)\b/i.test(text)) factoryStageIndex = 6;
         return { tab: 'factory', factoryStageIndex };
-    }
-
-    // 2. Explicit Live Notes / Legal Pad / structured brief capture
-    if (/\b(?:live notes?|legal pad|take notes?|note[\s-]?taking|solution pad|capture (?:notes?|details?)|show (?:me )?(?:the )?notes?)\b/i.test(text)) {
-        return { tab: 'notes' };
     }
 
     // 3. Explicit Studio Proof / Roster Demos (Evan, James, Amy, Move Planner, Workbench)
