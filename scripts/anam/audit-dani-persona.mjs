@@ -9,7 +9,7 @@ const PINNED_TARGET_IDENTITY = Object.freeze({
     avatarId: '3181f2a3-a69e-46fa-84a2-ac60ed0cd21a',
     avatarModel: 'cara-4.1-express',
     voiceId: '90a1acd3-4fc0-11f1-84b0-52bacf74fa75',
-    llmId: '0934d97d-0c3a-4f33-91b0-5e136a0ef466',
+    llmId: '65421f1c-c7de-4bc4-ac27-d171c16ef41f',
 });
 const allowExtraDocs = process.argv.includes('--allow-extra-docs');
 const PROTECTED_ROLLBACK_IDENTITY = Object.freeze({
