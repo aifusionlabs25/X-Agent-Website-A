@@ -12,6 +12,7 @@ import AmyMemoryAccessGate from '@/components/amy/AmyMemoryAccessGate';
 import DaniContactGate from '@/components/dani/DaniContactGate';
 import DaniLiveWorkspace from '@/components/dani/DaniLiveWorkspace';
 import type { DaniLiveTranscriptTurn, DaniWorkspaceTab } from '@/components/dani/DaniLiveWorkspace';
+import { detectDaniWorkspaceIntent } from '@/lib/dani/live-workspace-notes';
 import daniStyles from '@/components/dani/DaniEditorial.module.css';
 import EvanContactGate from '@/components/evan/EvanContactGate';
 import Link from 'next/link';
@@ -30,6 +31,8 @@ export default function DemoPage({ params, searchParams }: Props) {
     const [daniMuted, setDaniMuted] = useState(false);
     const [daniLiveStatus, setDaniLiveStatus] = useState<'connecting' | 'listening' | 'speaking'>('connecting');
     const [daniWorkspaceTab, setDaniWorkspaceTab] = useState<DaniWorkspaceTab | null>(null);
+    const [daniFactoryStage, setDaniFactoryStage] = useState<number | undefined>(undefined);
+    const [daniAutoOpenReason, setDaniAutoOpenReason] = useState<string | null>(null);
     const [daniLiveTurns, setDaniLiveTurns] = useState<DaniLiveTranscriptTurn[]>([]);
 
     const agent = ALL_AGENTS.find((a) => a.slug === slug);
@@ -57,6 +60,20 @@ export default function DemoPage({ params, searchParams }: Props) {
                 if (last && last.role === role && last.content === content) return prev;
                 return [...prev.slice(-49), { id: `${timestamp}-${prev.length}`, role, content, timestamp }];
             });
+            const intent = detectDaniWorkspaceIntent(role, content);
+            if (intent) {
+                setDaniWorkspaceTab(intent.tab);
+                if (typeof intent.factoryStageIndex === 'number') {
+                    setDaniFactoryStage(intent.factoryStageIndex);
+                }
+                setDaniAutoOpenReason(
+                    intent.tab === 'factory'
+                        ? 'Synced to X Factory'
+                        : intent.tab === 'notes'
+                            ? 'Live Solution Pad'
+                            : 'Studio Proof',
+                );
+            }
         };
         window.addEventListener('xagent:dani-session-state', handleDaniSessionState);
         window.addEventListener('xagent:dani-transcript-turn', handleDaniTranscriptTurn);
@@ -67,6 +84,7 @@ export default function DemoPage({ params, searchParams }: Props) {
     }, [isDaniAgent, isQaMode]);
 
     const toggleDaniWorkspace = (tab: DaniWorkspaceTab) => {
+        setDaniAutoOpenReason(null);
         setDaniWorkspaceTab((prev) => (prev === tab ? null : tab));
     };
 
@@ -313,9 +331,17 @@ export default function DemoPage({ params, searchParams }: Props) {
                 <div className="pointer-events-none fixed inset-x-0 bottom-24 top-16 z-20 flex px-4 pt-44 sm:px-6 sm:pt-60 lg:bottom-24 lg:top-20 lg:pl-[302px] lg:pr-8 lg:pt-0">
                     <DaniLiveWorkspace
                         activeTab={daniWorkspaceTab}
-                        onSelectTab={setDaniWorkspaceTab}
-                        onClose={() => setDaniWorkspaceTab(null)}
+                        onSelectTab={(tab) => {
+                            setDaniAutoOpenReason(null);
+                            setDaniWorkspaceTab(tab);
+                        }}
+                        onClose={() => {
+                            setDaniAutoOpenReason(null);
+                            setDaniWorkspaceTab(null);
+                        }}
                         turns={daniLiveTurns}
+                        highlightedStageIndex={daniFactoryStage}
+                        autoOpenedReason={daniAutoOpenReason}
                     />
                 </div>
             )}

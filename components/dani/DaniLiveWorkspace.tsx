@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     Check,
     CheckCircle2,
+    ChevronDown,
+    ChevronUp,
     Copy,
     FileText,
     Layers,
@@ -13,6 +15,7 @@ import {
     Sparkles,
     X,
 } from 'lucide-react';
+import { buildDaniStructuredBrief } from '@/lib/dani/live-workspace-notes';
 import daniStyles from './DaniEditorial.module.css';
 
 export type DaniWorkspaceTab = 'factory' | 'notes' | 'proof';
@@ -29,6 +32,8 @@ interface DaniLiveWorkspaceProps {
     onSelectTab: (tab: DaniWorkspaceTab) => void;
     onClose: () => void;
     turns: DaniLiveTranscriptTurn[];
+    highlightedStageIndex?: number;
+    autoOpenedReason?: string | null;
 }
 
 const X_FACTORY_STAGES = [
@@ -64,7 +69,7 @@ const X_FACTORY_STAGES = [
         step: '05',
         title: 'Live On-Screen Work Modules',
         tag: 'Work while talking',
-        summary: 'Attach interactive side panels — Move Planner, Legal Intake Pad, SDR Workbench, or Live Session Notes.',
+        summary: 'Attach interactive side panels — Move Planner, Legal Intake Pad, SDR Workbench, or Live Solution Pad.',
         output: 'Interactive live-session workspace',
     },
     {
@@ -109,27 +114,36 @@ export default function DaniLiveWorkspace({
     onSelectTab,
     onClose,
     turns,
+    highlightedStageIndex,
+    autoOpenedReason,
 }: DaniLiveWorkspaceProps) {
-    const [selectedStageIndex, setSelectedStageIndex] = useState(0);
+    const [manualStageIndex, setManualStageIndex] = useState<number | null>(null);
     const [manualNotes, setManualNotes] = useState('');
+    const [showTranscript, setShowTranscript] = useState(false);
     const [copied, setCopied] = useState(false);
 
-    const activeStage = X_FACTORY_STAGES[selectedStageIndex];
+    const selectedStageIndex = manualStageIndex ?? highlightedStageIndex ?? 0;
+    const activeStage = X_FACTORY_STAGES[selectedStageIndex] ?? X_FACTORY_STAGES[0];
+    const brief = useMemo(() => buildDaniStructuredBrief(turns), [turns]);
+    const totalNotesCount =
+        brief.workflow.length + brief.bottlenecks.length + brief.governance.length + brief.nextSteps.length;
 
-    const handleCopyNotes = async () => {
-        const transcriptBlock = turns.length > 0
-            ? turns.map((turn) => `${turn.role === 'agent' ? 'Dani' : 'Visitor'}: ${turn.content}`).join('\n')
-            : 'No spoken turns captured yet.';
+    const handleCopyBrief = async () => {
+        const formatSection = (title: string, items: { text: string }[]) =>
+            items.length > 0 ? `${title}:\n${items.map((i) => `- ${i.text}`).join('\n')}` : '';
+
         const combined = [
-            'AI Fusion Labs — Live Working Session Notes',
+            'AI Fusion Labs — Live Solution Pad',
             '',
-            manualNotes.trim() ? `Scratchpad:\n${manualNotes.trim()}\n` : '',
-            'Live Capture:',
-            transcriptBlock,
-        ].filter(Boolean).join('\n');
+            formatSection('Workflow & Vertical', brief.workflow),
+            formatSection('Bottlenecks & Edge Cases', brief.bottlenecks),
+            formatSection('Guardrails & Governance', brief.governance),
+            formatSection('Next Steps & Follow-Through', brief.nextSteps),
+            manualNotes.trim() ? `Additional Notes:\n${manualNotes.trim()}` : '',
+        ].filter(Boolean).join('\n\n');
 
         try {
-            await navigator.clipboard.writeText(combined);
+            await navigator.clipboard.writeText(combined || 'AI Fusion Labs — Live Solution Pad (no notes captured yet)');
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1800);
         } catch {
@@ -137,13 +151,12 @@ export default function DaniLiveWorkspace({
         }
     };
 
-    const formatTime = (iso: string) => {
-        try {
-            return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        } catch {
-            return '';
-        }
-    };
+    const noteSections = [
+        { key: 'workflow', label: '01 · Workflow & Vertical', accent: 'text-[#126e64]', items: brief.workflow, empty: 'Listening for industry, target use case, or workflow goals…' },
+        { key: 'bottlenecks', label: '02 · Bottlenecks & Edge Cases', accent: 'text-[#d55538]', items: brief.bottlenecks, empty: 'Listening for conversion gaps, after-hours drop-offs, or handoff issues…' },
+        { key: 'governance', label: '03 · Guardrails & Governance', accent: 'text-[#126e64]', items: brief.governance, empty: 'Listening for boundary rules, compliance limits, or human-control requirements…' },
+        { key: 'nextSteps', label: '04 · Next Steps & Pilot Scope', accent: 'text-[#d55538]', items: brief.nextSteps, empty: 'Listening for discovery call, 48-hr preview, or email recap actions…' },
+    ] as const;
 
     return (
         <aside
@@ -152,11 +165,11 @@ export default function DaniLiveWorkspace({
             className={`${daniStyles.root} pointer-events-auto relative z-20 flex h-full w-full flex-col overflow-hidden rounded-[24px] border border-[#151b19]/15 bg-[#f8f4e9] text-[#151b19] shadow-[0_28px_80px_rgba(0,0,0,.5)]`}
         >
             {/* Workspace Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#151b19]/12 bg-[#eee9dc]/80 px-4 py-3 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#151b19]/12 bg-[#eee9dc]/85 px-4 py-3 sm:px-6">
                 <div className="flex items-center gap-2.5">
                     <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[#126e64]" aria-hidden="true" />
                     <span className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.16em] text-[#126e64]`}>
-                        Live Studio Workspace · Demo Preview
+                        {autoOpenedReason ? `Live Workspace · ${autoOpenedReason}` : 'Live Studio Workspace'}
                     </span>
                 </div>
 
@@ -175,10 +188,10 @@ export default function DaniLiveWorkspace({
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${activeTab === 'notes' ? 'bg-[#151b19] text-[#f8f4e9]' : 'bg-white/75 text-[#151b19]/80 hover:bg-white'}`}
                     >
                         <FileText size={13} aria-hidden="true" />
-                        Live Notes
-                        {turns.length > 0 && (
+                        Solution Pad
+                        {totalNotesCount > 0 && (
                             <span className="rounded-full bg-[#d55538] px-1.5 py-0.5 text-[10px] leading-none text-white">
-                                {turns.length}
+                                {totalNotesCount}
                             </span>
                         )}
                     </button>
@@ -221,7 +234,6 @@ export default function DaniLiveWorkspace({
                             </span>
                         </div>
 
-                        {/* Interactive 7-Stage Pipeline */}
                         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                             {X_FACTORY_STAGES.map((stage, index) => {
                                 const isActive = index === selectedStageIndex;
@@ -229,7 +241,7 @@ export default function DaniLiveWorkspace({
                                     <button
                                         key={stage.step}
                                         type="button"
-                                        onClick={() => setSelectedStageIndex(index)}
+                                        onClick={() => setManualStageIndex(index)}
                                         className={`rounded-2xl border p-3 text-left transition-all ${isActive
                                             ? 'border-[#126e64] bg-[#151b19] text-[#f8f4e9] shadow-[0_12px_28px_rgba(21,27,25,.18)]'
                                             : 'border-[#151b19]/12 bg-white/80 text-[#151b19] hover:border-[#126e64]/45 hover:bg-white'}`}
@@ -253,7 +265,6 @@ export default function DaniLiveWorkspace({
                             })}
                         </div>
 
-                        {/* Expanded Stage Inspector */}
                         <div className="rounded-2xl border border-[#151b19]/12 bg-white p-4 shadow-sm sm:p-5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.16em] text-[#126e64]`}>
@@ -271,14 +282,14 @@ export default function DaniLiveWorkspace({
                                 <div className="flex gap-1.5">
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedStageIndex((prev) => (prev === 0 ? X_FACTORY_STAGES.length - 1 : prev - 1))}
+                                        onClick={() => setManualStageIndex((selectedStageIndex === 0 ? X_FACTORY_STAGES.length - 1 : selectedStageIndex - 1))}
                                         className="rounded-full border border-[#151b19]/15 px-3 py-1 font-semibold text-[#151b19] hover:bg-[#eee9dc]"
                                     >
                                         Prev
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedStageIndex((prev) => (prev + 1) % X_FACTORY_STAGES.length)}
+                                        onClick={() => setManualStageIndex((selectedStageIndex + 1) % X_FACTORY_STAGES.length)}
                                         className="rounded-full bg-[#126e64] px-3 py-1 font-semibold text-white hover:bg-[#0f5c54]"
                                     >
                                         Next stage →
@@ -290,84 +301,116 @@ export default function DaniLiveWorkspace({
                 )}
 
                 {activeTab === 'notes' && (
-                    <div className="grid h-full gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-                        {/* Auto-captured live session pad */}
-                        <div className="flex flex-col rounded-2xl border border-[#151b19]/12 bg-white p-4 shadow-sm">
-                            <div className="flex items-center justify-between gap-2 border-b border-[#151b19]/10 pb-2.5">
-                                <div>
-                                    <p className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.15em] text-[#126e64]`}>
-                                        Live Session Pad
-                                    </p>
-                                    <h3 className="text-base font-bold text-[#151b19]">Auto-captured conversation notes</h3>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={handleCopyNotes}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#151b19]/15 bg-[#f8f4e9] px-3 py-1.5 text-xs font-bold text-[#151b19] hover:bg-[#eee9dc]"
+                    <div className="space-y-4">
+                        <div className="flex flex-wrap items-end justify-between gap-3">
+                            <div>
+                                <p className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.16em] text-[#d55538]`}>
+                                    Live Solution Pad · Auto-Structured Intake
+                                </p>
+                                <h2 className={`${daniStyles.display} mt-1 text-2xl font-normal tracking-tight text-[#151b19] sm:text-3xl`}>
+                                    Structured working notes, built as you talk.
+                                </h2>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleCopyBrief}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#151b19]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#151b19] shadow-sm hover:bg-[#eee9dc]"
+                            >
+                                {copied ? <Check size={13} className="text-[#126e64]" /> : <Copy size={13} />}
+                                {copied ? 'Brief copied' : 'Copy structured brief'}
+                            </button>
+                        </div>
+
+                        {/* 4-Quadrant Structured Legal-Pad Style Brief */}
+                        <div className="grid gap-3 md:grid-cols-2">
+                            {noteSections.map((section) => (
+                                <div
+                                    key={section.key}
+                                    className="flex flex-col rounded-2xl border border-[#151b19]/12 bg-white p-4 shadow-sm"
                                 >
-                                    {copied ? <Check size={13} className="text-[#126e64]" /> : <Copy size={13} />}
-                                    {copied ? 'Copied' : 'Copy notes'}
-                                </button>
+                                    <div className="flex items-center justify-between gap-2 border-b border-[#151b19]/10 pb-2">
+                                        <span className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.14em] ${section.accent}`}>
+                                            {section.label}
+                                        </span>
+                                        <span className={`${daniStyles.mono} text-[10px] text-[#151b19]/45`}>
+                                            {section.items.length} {section.items.length === 1 ? 'note' : 'notes'}
+                                        </span>
+                                    </div>
+                                    {section.items.length === 0 ? (
+                                        <p className="mt-2.5 text-xs italic leading-relaxed text-[#151b19]/45">
+                                            {section.empty}
+                                        </p>
+                                    ) : (
+                                        <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#151b19]/90">
+                                            {section.items.map((item) => (
+                                                <li key={item.id} className="flex items-start gap-2">
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${item.source === 'visitor' ? 'bg-[#d55538]' : 'bg-[#126e64]'}`}
+                                                    />
+                                                    <span>{item.text}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Scratchpad + Email Follow-Through Footer */}
+                        <div className="grid gap-3 lg:grid-cols-[1.2fr_0.8fr]">
+                            <div className="rounded-2xl border border-[#151b19]/12 bg-white p-3.5 shadow-sm">
+                                <label
+                                    htmlFor="dani-live-scratchpad"
+                                    className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.14em] text-[#151b19]/60`}
+                                >
+                                    Your Own Scratchpad (Optional)
+                                </label>
+                                <textarea
+                                    id="dani-live-scratchpad"
+                                    rows={2}
+                                    value={manualNotes}
+                                    onChange={(e) => setManualNotes(e.target.value)}
+                                    placeholder="Add your own takeaways, vertical notes, or follow-up questions…"
+                                    className="mt-1.5 w-full resize-none rounded-xl border border-[#151b19]/12 bg-[#f8f4e9]/70 px-3 py-2 text-xs leading-relaxed text-[#151b19] placeholder:text-[#151b19]/40 focus:border-[#126e64] focus:outline-none"
+                                />
                             </div>
 
-                            <div className="mt-3 max-h-[300px] flex-1 space-y-2.5 overflow-y-auto pr-1">
-                                {turns.length === 0 ? (
-                                    <div className="rounded-xl border border-dashed border-[#151b19]/18 bg-[#f8f4e9]/70 p-4 text-sm text-[#151b19]/65">
-                                        Speak with Dani — key exchanges appear here live on screen as the conversation unfolds, illustrating how an X Agent captures structured intake in real time.
+                            <div className="flex flex-col justify-between gap-2 rounded-2xl border border-[#126e64]/25 bg-[#126e64]/[0.08] p-3.5">
+                                <div className="flex items-start gap-2.5">
+                                    <Mail size={15} className="mt-0.5 shrink-0 text-[#126e64]" aria-hidden="true" />
+                                    <div className="text-xs leading-relaxed text-[#151b19]/85">
+                                        <p className="font-bold text-[#126e64]">Post-Call Email Recap Active</p>
+                                        <p className="mt-0.5">
+                                            Checked-in sessions automatically receive a branded working summary after closing.
+                                        </p>
                                     </div>
-                                ) : (
-                                    turns.map((turn) => (
-                                        <div
-                                            key={turn.id}
-                                            className={`rounded-xl border p-3 text-sm ${turn.role === 'agent'
-                                                ? 'border-[#126e64]/20 bg-[#126e64]/[0.05]'
-                                                : 'border-[#151b19]/10 bg-[#f8f4e9]/80'}`}
-                                        >
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.14em] ${turn.role === 'agent' ? 'text-[#126e64]' : 'text-[#d55538]'}`}>
-                                                    {turn.role === 'agent' ? 'Dani' : 'Visitor'}
-                                                </span>
-                                                <span className={`${daniStyles.mono} text-[10px] text-[#151b19]/45`}>
-                                                    {formatTime(turn.timestamp)}
-                                                </span>
-                                            </div>
-                                            <p className="mt-1 leading-relaxed text-[#151b19]/90">{turn.content}</p>
-                                        </div>
-                                    ))
+                                </div>
+                                {turns.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowTranscript((prev) => !prev)}
+                                        className="inline-flex items-center gap-1 self-start text-[11px] font-semibold text-[#126e64] hover:underline"
+                                    >
+                                        {showTranscript ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                                        {showTranscript ? 'Hide raw transcript' : `View raw transcript (${turns.length})`}
+                                    </button>
                                 )}
                             </div>
                         </div>
 
-                        {/* Working scratchpad + Post-call email status */}
-                        <div className="flex flex-col gap-3">
-                            <div className="flex flex-1 flex-col rounded-2xl border border-[#151b19]/12 bg-white p-4 shadow-sm">
-                                <label
-                                    htmlFor="dani-live-scratchpad"
-                                    className={`${daniStyles.mono} text-[10px] font-bold uppercase tracking-[0.15em] text-[#d55538]`}
-                                >
-                                    Working Pad (Action Items & Takeaways)
-                                </label>
-                                <textarea
-                                    id="dani-live-scratchpad"
-                                    value={manualNotes}
-                                    onChange={(e) => setManualNotes(e.target.value)}
-                                    placeholder="Jot workflow goals, questions, or follow-up notes during the call..."
-                                    className="mt-2 min-h-[140px] flex-1 resize-none rounded-xl border border-[#151b19]/12 bg-[#f8f4e9]/65 p-3 text-sm leading-relaxed text-[#151b19] placeholder:text-[#151b19]/40 focus:border-[#126e64] focus:outline-none"
-                                />
+                        {showTranscript && turns.length > 0 && (
+                            <div className="max-h-40 space-y-1.5 overflow-y-auto rounded-2xl border border-[#151b19]/10 bg-white/75 p-3 text-xs">
+                                {turns.map((turn) => (
+                                    <p key={turn.id} className="leading-relaxed text-[#151b19]/80">
+                                        <strong className={turn.role === 'agent' ? 'text-[#126e64]' : 'text-[#d55538]'}>
+                                            {turn.role === 'agent' ? 'Dani' : 'Visitor'}:
+                                        </strong>{' '}
+                                        {turn.content}
+                                    </p>
+                                ))}
                             </div>
-
-                            <div className="rounded-2xl border border-[#126e64]/25 bg-[#126e64]/[0.08] p-3.5">
-                                <div className="flex items-start gap-2.5">
-                                    <Mail size={16} className="mt-0.5 shrink-0 text-[#126e64]" aria-hidden="true" />
-                                    <div className="text-xs leading-relaxed text-[#151b19]/85">
-                                        <p className="font-bold text-[#126e64]">Post-Call Email Follow-Through Built In</p>
-                                        <p className="mt-0.5">
-                                            When checked in with a verified email on the entry screen, Dani automatically sends a branded working recap right after the session closes.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        )}
                     </div>
                 )}
 
