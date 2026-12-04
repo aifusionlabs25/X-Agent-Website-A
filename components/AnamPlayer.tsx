@@ -476,9 +476,33 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
         let daniWarmupRevealTimer: number | null = null;
         let daniGreetingTimer: number | null = null;
         let daniGreetingHandled = false;
+        let daniRevealed = false;
+        let daniExplicitClosePending = false;
         const DANI_GREETING_TRIGGER_MS = 1_600;
-        const DANI_REVEAL_DELAY_MS = 2_150;
+        const DANI_REVEAL_FALLBACK_MS = 3_200;
         const DANI_INITIAL_GREETING = "Hi, I'm Dannie with AI Fusion Labs. What are you working through?";
+        const revealDaniStream = (delayMs = 0) => {
+            if (daniRevealed) return;
+            if (daniWarmupRevealTimer !== null) {
+                window.clearTimeout(daniWarmupRevealTimer);
+                daniWarmupRevealTimer = null;
+            }
+            const finishReveal = () => {
+                daniWarmupRevealTimer = null;
+                if (!isMounted || closeHandled || daniRevealed) return;
+                daniRevealed = true;
+                setIsConnecting(false);
+                if (daniLiveStatus === 'connecting') {
+                    daniLiveStatus = 'listening';
+                    emitDaniSessionState();
+                }
+            };
+            if (delayMs <= 0) {
+                finishReveal();
+            } else {
+                daniWarmupRevealTimer = window.setTimeout(finishReveal, delayMs);
+            }
+        };
         const emitDaniSessionState = () => {
             if (personaId !== DANI_PERSONA_ID || !isMounted) return;
             window.dispatchEvent(new CustomEvent('xagent:dani-session-state', {
@@ -1186,16 +1210,8 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                                     .catch(() => console.error('[Dani Anam] Delayed opening greeting was not confirmed'));
                             }, DANI_GREETING_TRIGGER_MS);
                         }
-                        if (daniWarmupRevealTimer === null) {
-                            daniWarmupRevealTimer = window.setTimeout(() => {
-                                daniWarmupRevealTimer = null;
-                                if (!isMounted || closeHandled) return;
-                                setIsConnecting(false);
-                                if (daniLiveStatus === 'connecting') {
-                                    daniLiveStatus = 'listening';
-                                    emitDaniSessionState();
-                                }
-                            }, DANI_REVEAL_DELAY_MS);
+                        if (!daniRevealed && daniWarmupRevealTimer === null) {
+                            revealDaniStream(DANI_REVEAL_FALLBACK_MS);
                         }
                         return;
                     }
@@ -1423,6 +1439,10 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                             window.clearTimeout(daniGreetingTimer);
                             daniGreetingTimer = null;
                         }
+                        if (!daniRevealed && normalizedRole === 'agent') {
+                            // Reveal 450ms after greeting audio/video stream starts so idle->speaking snap stays hidden.
+                            revealDaniStream(450);
+                        }
                     }
                     if (normalizedRole === 'agent' && messageEvent.content.trim()) {
                         evanResponseRecovery?.agentResponseStarted();
@@ -1633,6 +1653,18 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                                         timestamp: new Date().toISOString(),
                                     },
                                 }));
+                                if (transcriptRole(messageEvent.role) === 'user') {
+                                    const hasClearGoodbye = /\b(?:goodbye|good bye|bye\b|end (?:this |the )?call|hang up|i(?:'m| am) done|let's wrap up|cut there)\b/i.test(completedTurn)
+                                        && !/\b(?:don't|do not|not yet|before we|if i say)\b/i.test(completedTurn);
+                                    if (hasClearGoodbye) daniExplicitClosePending = true;
+                                } else if (transcriptRole(messageEvent.role) === 'agent' && daniExplicitClosePending && !closeHandled) {
+                                    daniExplicitClosePending = false;
+                                    if (!daniCloseCoordinator?.isArmed()) {
+                                        requestedCloseReason = 'user_requested_end';
+                                        daniCloseCoordinator?.arm();
+                                        daniCloseCoordinator?.completeFarewell();
+                                    }
+                                }
                             }
                             if (transcriptRole(messageEvent.role) === 'user') {
                                 completedUserTurns = transcriptRef.current.filter((turn) => turn.role === 'user').length;
