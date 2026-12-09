@@ -62,17 +62,22 @@ export default function DemoPage({ params, searchParams }: Props) {
             });
             const intent = detectDaniWorkspaceIntent(role, content);
             if (intent) {
-                setDaniWorkspaceTab(intent.tab);
-                if (typeof intent.factoryStageIndex === 'number') {
-                    setDaniFactoryStage(intent.factoryStageIndex);
+                if (intent.action === 'close') {
+                    setDaniWorkspaceTab(null);
+                    setDaniAutoOpenReason(null);
+                } else {
+                    setDaniWorkspaceTab(intent.tab);
+                    if (typeof intent.factoryStageIndex === 'number') {
+                        setDaniFactoryStage(intent.factoryStageIndex);
+                    }
+                    setDaniAutoOpenReason(
+                        intent.tab === 'factory'
+                            ? 'Synced to X Factory'
+                            : intent.tab === 'notes'
+                                ? 'Live Solution Pad'
+                                : 'Studio Proof',
+                    );
                 }
-                setDaniAutoOpenReason(
-                    intent.tab === 'factory'
-                        ? 'Synced to X Factory'
-                        : intent.tab === 'notes'
-                            ? 'Live Solution Pad'
-                            : 'Studio Proof',
-                );
             }
         };
         window.addEventListener('xagent:dani-session-state', handleDaniSessionState);

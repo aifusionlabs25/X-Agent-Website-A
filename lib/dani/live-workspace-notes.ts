@@ -86,40 +86,55 @@ export function buildDaniStructuredBrief(turns: DaniTranscriptEntry[]): DaniStru
     return brief;
 }
 
+export type DaniWorkspaceIntent =
+    | { action: 'open'; tab: DaniWorkspaceAutoTab; factoryStageIndex?: number }
+    | { action: 'close' };
+
 /**
- * Detects when a live spoken turn should automatically open (or switch) Dani's PiP workspace.
+ * Detects when a live spoken turn should automatically open, switch, or close Dani's PiP workspace.
  * Works purely on spoken transcript events — zero Anam tool changes required.
  */
 export function detectDaniWorkspaceIntent(
     role: 'user' | 'agent',
     content: string,
-): { tab: DaniWorkspaceAutoTab; factoryStageIndex?: number } | null {
+): DaniWorkspaceIntent | null {
     const text = content.trim();
     if (!text) return null;
 
-    // 1. Explicit Live Notes / Legal Pad / Solution Pad (highest priority when requested)
-    if (/\b(?:open\s+(?:the\s+)?live notes?|live notes?|legal pad|take notes?|note[\s-]?taking|solution pad|capture (?:notes?|details?)|show (?:me )?(?:the )?notes?)\b/i.test(text)) {
-        return { tab: 'notes' };
-    }
-
-    // 2. Explicit X Factory / governed build line discussion
-    if (/\b(?:x[\s-]?factory|seven[\s-]?stage|7[\s-]?stage|build line|how (?:do )?you build|how (?:an )?x[\s-]?agent(?:s)? (?:is|are) built|multi[\s-]?engine)\b/i.test(text)) {
-        let factoryStageIndex = 0;
-        if (/\b(?:knowledge bank|bounded knowledge|fail[\s-]?closed)\b/i.test(text)) factoryStageIndex = 1;
-        else if (/\b(?:guardrail|claim gate|compliance|white[\s-]?label)\b/i.test(text)) factoryStageIndex = 2;
-        else if (/\b(?:multi[\s-]?engine|two real[\s-]?time|avatar engine)\b/i.test(text)) factoryStageIndex = 3;
-        else if (/\b(?:on[\s-]?screen|workbench|planner|legal pad)\b/i.test(text)) factoryStageIndex = 4;
-        else if (/\b(?:kill switch|owner approval|test ready|red[\s-]?team)\b/i.test(text)) factoryStageIndex = 5;
-        else if (/\b(?:email|recap|follow[\s-]?through|same[\s-]?night)\b/i.test(text)) factoryStageIndex = 6;
-        return { tab: 'factory', factoryStageIndex };
-    }
-
-    // 3. Explicit Studio Proof / Roster Demos (Evan, James, Amy, Move Planner, Workbench)
+    // 0. Close / return to full-screen main view (highest priority when user asks to close the panel)
     if (
         role === 'user'
-        && /\b(?:show me|examples?|demos?|evan|james|amy|move planner|sdr workbench|roster|other agents?|what else (?:have you|do you) built?)\b/i.test(text)
+        && /\b(?:close\s+(?:it|that|this|the\s+(?:side\s+)?(?:panel|pad|notepad|notes?|workspace|tab|proof|x[\s-]?factory|window)|that\s+down|it\s+down)|put\s+(?:it|that)\s+away|hide\s+(?:it|that|the\s+(?:side\s+)?(?:panel|pad|notes?|workspace))|(?:go\s+)?back\s+to\s+(?:full\s*(?:screen|view)|main\s*view|just\s+you)|full\s*(?:screen|view)|main\s*view|exit\s+(?:the\s+)?(?:panel|workspace|pad|notes?))\b/i.test(text)
     ) {
-        return { tab: 'proof' };
+        return { action: 'close' };
+    }
+
+    // 1. Explicit Live Notes / Notepad / Legal Pad / Solution Pad
+    if (/\b(?:open\s+(?:your\s+|the\s+)?(?:live\s+)?(?:notes?|notepad|note\s*pad|pad)|notepad|note\s*pad|live\s+notes?|legal\s+pad|take\s+notes?|note[\s-]?taking|solution\s+pad|scratchpad|capture\s+(?:notes?|details?)|show\s+(?:me\s+)?(?:the\s+)?notes?)\b/i.test(text)) {
+        return { action: 'open', tab: 'notes' };
+    }
+
+    // 2. Explicit Studio Proof / Roster Demos (Studio Proof, Proof, Evan, James, Amy, Move Planner)
+    if (
+        /\b(?:studio\s+proof|opening\s+studio\s+proof|go\s+to\s+(?:the\s+)?proof|show\s+(?:me\s+)?(?:the\s+)?proof)\b/i.test(text)
+        || (
+            role === 'user'
+            && /\b(?:proof\s+tab|show\s+me\s+(?:an?\s+)?examples?|studio\s+demos?|evan|james|amy|move\s+planner|sdr\s+workbench|roster|other\s+agents?|what\s+else\s+(?:have\s+you|do\s+you)\s+built?)\b/i.test(text)
+        )
+    ) {
+        return { action: 'open', tab: 'proof' };
+    }
+
+    // 3. Explicit X Factory / governed build line discussion
+    if (/\b(?:x[\s-]?factory|seven[\s-]?stage|7[\s-]?stage|build\s+line|assembly\s+line|how\s+(?:do\s+)?you\s+build|how\s+(?:an\s+)?x[\s-]?agents?\s+(?:is|are)\s+built|multi[\s-]?engine)\b/i.test(text)) {
+        let factoryStageIndex = 0;
+        if (/\b(?:knowledge\s+bank|bounded\s+knowledge|fail[\s-]?closed)\b/i.test(text)) factoryStageIndex = 1;
+        else if (/\b(?:guardrail|claim\s+gate|compliance|white[\s-]?label)\b/i.test(text)) factoryStageIndex = 2;
+        else if (/\b(?:multi[\s-]?engine|two\s+real[\s-]?time|avatar\s+engine)\b/i.test(text)) factoryStageIndex = 3;
+        else if (/\b(?:on[\s-]?screen|workbench|planner|legal\s+pad)\b/i.test(text)) factoryStageIndex = 4;
+        else if (/\b(?:kill\s+switch|owner\s+approval|test\s+ready|red[\s-]?team)\b/i.test(text)) factoryStageIndex = 5;
+        else if (/\b(?:email|recap|follow[\s-]?through|same[\s-]?night)\b/i.test(text)) factoryStageIndex = 6;
+        return { action: 'open', tab: 'factory', factoryStageIndex };
     }
 
     return null;
