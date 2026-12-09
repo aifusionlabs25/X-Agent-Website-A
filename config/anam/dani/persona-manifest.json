@@ -18,7 +18,7 @@
     "speechEnhancementLevel": 0.9
   },
   "promptFile": "v3/DANI_AI_SOLUTIONS_DIRECTOR_SYSTEM_PROMPT_2026-12-03.md",
-  "promptSha256": "6ee58860a4928535c61b2ab94d45a4152b1a6bcc2b9a2ace2eb2f74f23bcbd3d",
+  "promptSha256": "9f2b19d88eb5ef53e6d00827ea1b41b851feda9e90b911d6d7ea03d98a1ed22f",
   "knowledgeManifestFile": "v3/knowledge-manifest.json",
   "emailToolDefinitionFile": "../dani-agentmail-client-tool.json",
   "identityToolDefinitionFile": "../dani-live-identity-client-tool.json",
