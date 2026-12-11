@@ -112,14 +112,28 @@ async function anamJson(apiKey: string, pathname: string) {
     return await response.json() as unknown;
 }
 
+async function listAllAnamTools(apiKey: string, neededNames: string[]): Promise<SavedPersonaTool[]> {
+    const needed = new Set(neededNames);
+    const all: SavedPersonaTool[] = [];
+    for (let page = 1; page <= 10; page += 1) {
+        const payload = await anamJson(apiKey, `/tools?perPage=100&page=${page}`);
+        const batch = listTools(payload);
+        if (!batch.length) break;
+        all.push(...batch);
+        const foundAll = [...needed].every(name => all.some(tool => tool.name === name && toolId(tool)));
+        if (foundAll || batch.length < 100) break;
+    }
+    return all;
+}
+
 export async function resolveMeetingPersonaSnapshot(input: Omit<MeetingPersonaSnapshotInput, 'persona' | 'availableTools'> & { apiKey: string }) {
-    const [persona, tools] = await Promise.all([
+    const [persona, availableTools] = await Promise.all([
         anamJson(input.apiKey, `/personas/${encodeURIComponent(input.expectedPersonaId)}`),
-        anamJson(input.apiKey, '/tools?perPage=100'),
+        listAllAnamTools(input.apiKey, input.addToolNames),
     ]);
     return createMeetingPersonaSnapshot({
         ...input,
         persona: persona as SavedPersona,
-        availableTools: listTools(tools),
+        availableTools,
     });
 }
