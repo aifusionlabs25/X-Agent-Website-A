@@ -25,6 +25,12 @@ import {
     normalizeAmyAnamMemoryEmail,
     storeAmyAnamBrowserIdentity,
 } from '@/lib/anam/user-memory';
+import {
+    cancelAmyAnamAccessOtpChallenge,
+    createAmyAnamAccessOtpChallenge,
+    isAmyAccessEmailAllowed,
+} from '@/lib/anam/amy-access-otp';
+import { sendAmyAnamAccessVerificationEmail } from '@/lib/anam/amy-verification-email';
 
 function noStoreJson(body: unknown, init?: ResponseInit) {
     const response = NextResponse.json(body, init);
@@ -64,8 +70,14 @@ function safeIdentityStatus(input: {
 export async function GET(request: Request) {
     try {
         const config = readAmyAnamMemoryConfig();
+        if (!config.enabled) {
+            return noStoreJson(safeIdentityStatus({
+                required: false,
+                authenticated: true,
+            }));
+        }
         if (!config.gatesOpen) {
-            return noStoreJson({ error: 'Amy session access is temporarily unavailable' }, { status: 503 });
+            return noStoreJson({ error: 'Amy returning memory is temporarily unavailable' }, { status: 503 });
         }
         const spine = readAmyAnamSpineConfig();
         const browserSession = readAmyAnamBrowserSession(request, spine.signingSecret);
@@ -113,52 +125,96 @@ export async function POST(request: Request) {
         const body = await readBoundedJsonObject(request, 4 * 1024);
         const displayName = typeof body.displayName === 'string' ? body.displayName : '';
         const email = typeof body.email === 'string' ? body.email : '';
-        const accessCode = typeof body.accessCode === 'string' ? body.accessCode : '';
+        const accessCode = typeof body.accessCode === 'string' ? body.accessCode.trim() : '';
         const memoryConsent = body.memoryConsent === true;
-        if (!displayName.trim() || !email.trim() || !accessCode) {
+        if (!displayName.trim() || !email.trim()) {
             return noStoreJson(
-                { error: 'Enter a valid name, email, and access code' },
+                { error: 'Enter your name and work email to continue' },
                 { status: 400 },
             );
         }
-        if (!accessCodeMatches(accessCode, config.accessCode)) {
-            return noStoreJson({ error: 'Invalid access code' }, { status: 401 });
+
+        // VIP invite-link / static invitation code fast path
+        if (accessCode) {
+            if (!accessCodeMatches(accessCode, config.accessCode)) {
+                return noStoreJson({ error: 'Invalid invitation code' }, { status: 401 });
+            }
+
+            const spine = readAmyAnamSpineConfig();
+            const created = createAmyAnamBrowserSessionWithSecret(spine.signingSecret);
+            const identity = await storeAmyAnamBrowserIdentity({
+                browserSessionId: created.session.id,
+                displayName,
+                email,
+                memoryConsent,
+            });
+            const contactToken = createAmyAnamContactToken({
+                browserSessionId: created.session.id,
+                email: normalizeAmyAnamMemoryEmail(email),
+                displayName: identity.displayName,
+                purpose: 'amy_follow_up',
+                secret: spine.signingSecret,
+            });
+            const history = await readAmyAnamApprovedMemoryHistory(identity);
+            const response = noStoreJson(safeIdentityStatus({
+                required: true,
+                authenticated: true,
+                displayName: identity.displayName,
+                memoryConsent: identity.memoryConsent,
+                history,
+            }));
+            response.cookies.set(
+                AMY_ANAM_BROWSER_COOKIE,
+                created.token,
+                amyAnamCookieOptions(),
+            );
+            response.cookies.set(
+                AMY_ANAM_CONTACT_COOKIE,
+                contactToken,
+                amyAnamContactCookieOptions(),
+            );
+            return response;
         }
 
-        const spine = readAmyAnamSpineConfig();
-        const created = createAmyAnamBrowserSessionWithSecret(spine.signingSecret);
-        const identity = await storeAmyAnamBrowserIdentity({
-            browserSessionId: created.session.id,
+        // Standard executive flow: allowlisted email -> automatic 6-digit Resend OTP
+        const normalizedEmail = normalizeAmyAnamMemoryEmail(email);
+        if (!isAmyAccessEmailAllowed(normalizedEmail)) {
+            return noStoreJson(
+                {
+                    error: 'This private preview is restricted to invited Insight and AI Fusion Labs guests. Use an authorized work email or an invitation link.',
+                },
+                { status: 403 },
+            );
+        }
+
+        const challenge = await createAmyAnamAccessOtpChallenge({
             displayName,
-            email,
+            email: normalizedEmail,
             memoryConsent,
         });
-        const contactToken = createAmyAnamContactToken({
-            browserSessionId: created.session.id,
-            email: normalizeAmyAnamMemoryEmail(email),
-            displayName: identity.displayName,
-            purpose: 'amy_follow_up',
-            secret: spine.signingSecret,
-        });
-        const history = await readAmyAnamApprovedMemoryHistory(identity);
-        const response = noStoreJson(safeIdentityStatus({
+        try {
+            await sendAmyAnamAccessVerificationEmail({
+                email: normalizedEmail,
+                displayName,
+                verificationCode: challenge.verificationCode,
+            });
+        } catch {
+            await cancelAmyAnamAccessOtpChallenge(challenge.challengeId);
+            return noStoreJson(
+                { error: 'We could not send your access code right now. Please try again shortly.' },
+                { status: 502 },
+            );
+        }
+
+        return noStoreJson({
             required: true,
-            authenticated: true,
-            displayName: identity.displayName,
-            memoryConsent: identity.memoryConsent,
-            history,
-        }));
-        response.cookies.set(
-            AMY_ANAM_BROWSER_COOKIE,
-            created.token,
-            amyAnamCookieOptions(),
-        );
-        response.cookies.set(
-            AMY_ANAM_CONTACT_COOKIE,
-            contactToken,
-            amyAnamContactCookieOptions(),
-        );
-        return response;
+            authenticated: false,
+            verificationRequired: true,
+            challengeId: challenge.challengeId,
+            expiresAt: challenge.expiresAt,
+            rawEmailReturned: false,
+            verificationCodeReturned: false,
+        }, { status: 202 });
     } catch (error) {
         if (error instanceof AmyAnamRequestError) {
             return noStoreJson({ error: error.message }, { status: error.status });

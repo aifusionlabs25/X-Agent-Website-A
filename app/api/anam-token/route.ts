@@ -386,6 +386,7 @@ export async function POST(req: Request) {
                     ...(launch ? { clientLabel: launch.clientLabel } : {}),
                     personaConfig: {
                         personaId: evanDemoPolicy?.providerPersonaId ?? resolution.personaId,
+                        ...(isAmyCara4 ? { maxSessionLengthSeconds: 480 } : {}),
                     },
                 }),
                 signal: AbortSignal.timeout(10_000),

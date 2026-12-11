@@ -153,3 +153,123 @@ export async function sendAmyEmailWithAgentMail(
             : null,
     };
 }
+
+
+const RESEND_DEFAULT_API_BASE = 'https://api.resend.com';
+const AMY_DEFAULT_RESEND_FROM = 'Amy <amy@aifusionlabs.app>';
+
+export type AmyResendSendResult = {
+    provider: 'resend';
+    sent: true;
+    messageId: string;
+    threadId: null;
+};
+
+export type AmyEmailSendResult = AmyAgentMailSendResult | AmyResendSendResult;
+
+export function readAmyResendProviderConfig(
+    source: AgentMailEnvironment = process.env,
+) {
+    const apiKey = value(source, 'RESEND_API_KEY');
+    const fromAddress = value(source, 'AMY_RESEND_FROM_EMAIL')
+        || value(source, 'RESEND_FROM_EMAIL')
+        || AMY_DEFAULT_RESEND_FROM;
+    const apiBaseUrl = (value(source, 'RESEND_API_BASE_URL') || RESEND_DEFAULT_API_BASE)
+        .replace(/\/$/, '');
+    return {
+        apiKey,
+        fromAddress,
+        apiBaseUrl,
+        configured: apiKey.length >= 16
+            && /@[^\s@]+\.[^\s@]+/.test(fromAddress)
+            && apiBaseUrl.startsWith('https://'),
+    };
+}
+
+export async function sendAmyEmailWithResend(
+    message: AmyEmailMessage,
+    options: {
+        env?: AgentMailEnvironment;
+        fetchImpl?: typeof fetch;
+        idempotencyKey?: string;
+    } = {},
+): Promise<AmyResendSendResult> {
+    const config = readAmyResendProviderConfig(options.env ?? process.env);
+    if (!config.configured) throw new Error('Resend is not configured');
+
+    const recipient = normalizeRecipient(message.to);
+    const subject = boundedText(message.subject, 200);
+    const text = boundedText(message.text, MAX_EMAIL_BODY_CHARACTERS);
+    const html = boundedText(message.html, MAX_EMAIL_BODY_CHARACTERS);
+    const attachments = normalizeAttachments(message.attachments);
+    if (!subject || (!text && !html)) throw new Error('Resend message was incomplete');
+    const idempotencyKey = options.idempotencyKey?.trim();
+    if (idempotencyKey !== undefined && !AGENTMAIL_IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) {
+        throw new Error('Resend idempotency key was invalid');
+    }
+
+    let response: Response;
+    try {
+        response = await (options.fetchImpl ?? fetch)(
+            `${config.apiBaseUrl}/emails`,
+            {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${config.apiKey}`,
+                    'Content-Type': 'application/json',
+                    ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+                },
+                body: JSON.stringify({
+                    from: config.fromAddress,
+                    to: [recipient],
+                    subject,
+                    text,
+                    html,
+                    ...(attachments
+                        ? {
+                            attachments: attachments.map(att => ({
+                                filename: att.filename,
+                                content: att.content,
+                            })),
+                        }
+                        : {}),
+                }),
+                cache: 'no-store',
+                signal: AbortSignal.timeout(8_000),
+            },
+        );
+    } catch {
+        throw new Error('Resend delivery status is unknown');
+    }
+
+    const payload = await response.json().catch(() => null) as {
+        id?: unknown;
+    } | null;
+    if (!response.ok) throw new Error(`Resend rejected the message (${response.status})`);
+    if (typeof payload?.id !== 'string' || !payload.id.trim()) {
+        throw new Error('Resend returned an invalid delivery receipt');
+    }
+
+    return {
+        provider: 'resend',
+        sent: true,
+        messageId: payload.id.trim().slice(0, 200),
+        threadId: null,
+    };
+}
+
+export async function sendAmyEmail(
+    message: AmyEmailMessage,
+    options: {
+        env?: AgentMailEnvironment;
+        fetchImpl?: typeof fetch;
+        idempotencyKey?: string;
+    } = {},
+): Promise<AmyEmailSendResult> {
+    const env = options.env ?? process.env;
+    const providerName = value(env, 'AMY_EMAIL_PROVIDER').toLowerCase();
+    if (providerName === 'resend') {
+        return sendAmyEmailWithResend(message, options);
+    }
+    return sendAmyEmailWithAgentMail(message, options);
+}
