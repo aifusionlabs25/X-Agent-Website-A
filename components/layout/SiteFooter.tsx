@@ -11,6 +11,7 @@ export default function SiteFooter() {
         || pathname === '/demo/evan'
         || pathname === '/agents/dani'
         || pathname === '/demo/dani'
+        || pathname?.startsWith('/studio/')
     ) return null;
 
     return (
@@ -29,7 +30,7 @@ export default function SiteFooter() {
                             Founder-led AI studio building live voice and video X Agents with on-screen working surfaces and structured same-night email handoffs.
                         </p>
                         <p className={`${styles.mono} mt-4 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#126e64]`}>
-                            Pre-revenue studio · 3 Founder Pilot slots max
+                            Founder-Led Studio · 3 Direct Pilot Builds per Cohort
                         </p>
                     </div>
 
@@ -42,16 +43,16 @@ export default function SiteFooter() {
                                 Talk to Dani
                             </Link>
                             <Link href="/#agents" className="transition-colors hover:text-[#126e64]">
-                                Studio Demos
+                                Flagship Workbenches
+                            </Link>
+                            <Link href="/#industry-showcase" className="transition-colors hover:text-[#126e64]">
+                                Industry Showcase
                             </Link>
                             <Link href="/#real-session" className="transition-colors hover:text-[#126e64]">
-                                Inside a Real Session
+                                Sample Morning Handoff
                             </Link>
                             <Link href="/#founder-pilot" className="transition-colors hover:text-[#126e64]">
                                 Founder Pilot
-                            </Link>
-                            <Link href="/#faq" className="transition-colors hover:text-[#126e64]">
-                                FAQ
                             </Link>
                         </nav>
                     </div>
@@ -89,7 +90,7 @@ export default function SiteFooter() {
                         © {new Date().getFullYear()} AI Fusion Labs. All rights reserved.
                     </p>
                     <p className={`${styles.mono} text-[10px] uppercase tracking-[0.12em] text-[#6d736c]`}>
-                        All showcase agents are working studio demonstrations
+                        All showcase rooms are live working studio demonstrations
                     </p>
                 </div>
             </div>

@@ -1,0 +1,112 @@
+{
+  "slug": "jackie-drea",
+  "active": true,
+  "provider": "anam",
+  "agent_name": "Jackie",
+  "business_name": "DREA",
+  "role_title": "Live AI Specialist",
+  "purpose": "Guide senior-living and similar organizations considering a DREA companionship pilot. Answer questions using approved facts, explain each team\u2019s responsibilities and how pilot success is reviewed, and help visitors capture a verified summary or request an authorized email recap.",
+  "enabled_modules": [
+    "local_save",
+    "email_recap"
+  ],
+  "module_config": {
+    "brand_domain": "yourdrea.com",
+    "brand_primary_color": "#C8A96E",
+    "brand_site_url": "https://yourdrea.com/",
+    "email_accent_color": "#c8a96e",
+    "email_from": "Jackie@aifusionlabs.app",
+    "anam_persona_id": "f94780b7-7bb9-4a92-b0b3-3c1ca31320d7",
+    "spec_demo_disclosure": "false",
+    "business_contact_email": "hello@yourdrea.com",
+    "brand_tagline": "The Emotional Intelligence Company",
+    "brand_secondary_color": "#A68449",
+    "brand_bg_color": "#101010",
+    "brand_surface_color": "#1A1612",
+    "brand_theme": "dark",
+    "brand_font_display": "Instrument Serif",
+    "brand_font_body": "DM Sans",
+    "brand_font_url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  },
+  "collection_fields": [
+    {
+      "description": "Visitor\u2019s name and role, if they want to share them.",
+      "exclude_conditional_clauses": false,
+      "id": "field_2c9e6ce6586f1f489ccbcf51",
+      "label": "Name and role",
+      "required": false
+    },
+    {
+      "description": "Facility or organization name.",
+      "exclude_conditional_clauses": false,
+      "id": "field_af3a1bb312bf8430055d0f51",
+      "label": "Organization",
+      "required": false
+    },
+    {
+      "description": "Intended wing or community and confirmed number of residents, if provided. Do not save hypothetical counts as facts.",
+      "exclude_conditional_clauses": true,
+      "id": "field_be5e572868f4b9e2ed05cd0f",
+      "label": "Pilot scope and resident count",
+      "required": false
+    },
+    {
+      "description": "Visitor-stated needs, goals, or measures they want to assess; keep hypothetical offers out of saved facts.",
+      "exclude_conditional_clauses": true,
+      "id": "field_67417213a2321fdcd5947245",
+      "label": "Pilot goals and success measures",
+      "required": false
+    },
+    {
+      "description": "Visitor-stated preferred timing or decision timeline.",
+      "exclude_conditional_clauses": false,
+      "id": "field_f6cfb8c3f101748fab3f98b7",
+      "label": "Timing",
+      "required": false
+    },
+    {
+      "description": "Collect an email address and explicit permission before sending a recap; confirm the recipient address first.",
+      "exclude_conditional_clauses": false,
+      "id": "field_cc2a73e08975177b8d7ca5e3",
+      "label": "Email and recap permission",
+      "required": false
+    }
+  ],
+  "knowledge_highlights": [
+    {
+      "question": "What is DREA, who is it for, and what value does it provide?",
+      "answer": "DREA is an emotionally intelligent companion for senior living: \u201ca friend in every apartment who knows their story.\u201d It remembers what matters to each resident, keeps families close, and fills quiet hours with conversation and companionship. DREA describes itself as a presence, not just technology, and as a wellness companion - not a medical device or emergency service."
+    },
+    {
+      "question": "What is the resident experience, and do residents need an app or account?",
+      "answer": "Residents can talk with DREA in everyday conversation; DREA listens, learns, remembers, responds, and grows more familiar over time. It arrives ready to use on a tabletop screen, and residents choose its face and voice. There is \u201cno app, no login, nothing for residents to set up.\u201d"
+    },
+    {
+      "question": "How can family members connect with DREA and share information about a loved one?",
+      "answer": "A family member saves DREA\u2019s number once, then can call, text, or send photos and videos. Families can call and talk, send voice memos - DREA picks out names, places, and favorite stories - or send media such as a grandchild\u2019s game or a new baby. DREA can bring those stories and moments into conversation with the resident."
+    },
+    {
+      "question": "What updates do families receive, and how are family contacts managed?",
+      "answer": "Families receive a weekly delight note by text or email with a good moment, a story the resident told, or something that made them laugh; DREA also provides gentle birthday and anniversary reminders. One family member is the main contact and sets the boundaries. That person can invite siblings, grandchildren, and close friends, and each invited person opts in themselves."
+    },
+    {
+      "question": "What does the family need to do to get started?",
+      "answer": "The community sends families a short invitation letter on its letterhead. A family member saves DREA\u2019s number and tells DREA a few stories; the source says this takes about two minutes. Families can then contribute by calling, texting, sending voice memos, photos, or videos, and responding to occasional easy questions such as a loved one\u2019s go-to holiday dessert."
+    },
+    {
+      "question": "How does DREA support residents during daily life and move-in?",
+      "answer": "DREA provides daily conversation and companionship. During onboarding, it can answer questions a new resident may be too shy to ask on day one, including questions about meal times, activities, people, plans, and sleep hours. The source presents this as a way to smooth onboarding and help residents feel known."
+    }
+  ],
+  "starter_prompts": [
+    "What is DREA, who is it for, and what value does it provide?",
+    "What is the resident experience, and do residents need an app or account?",
+    "How can family members connect with DREA and share information about a loved one?"
+  ],
+  "published_at": "2026-12-06T20:13:20.511034+00:00",
+  "source_job_id": "job-01f914288fa1405e",
+  "candidate_revision": 18,
+  "candidate_hash_short": "97fa310c",
+  "persona_id": "f94780b7-7bb9-4a92-b0b3-3c1ca31320d7",
+  "avatar_portrait_url": "https://lab.anam.ai/api/avatars/9d9de868-609a-4099-bfed-9b23c2397321/image/portrait?v=4de08e3947445a99"
+}

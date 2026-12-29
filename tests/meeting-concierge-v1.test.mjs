@@ -380,10 +380,10 @@ test('homepage first paint uses the metallic X Agents brand artwork', () => {
 
 test('homepage flagship showcase prioritizes Dani, Evan, Amy, and James and respects NEXT_PUBLIC_HIDE_AMY', () => {
   const home = read('app/page.tsx');
-  assert.match(home, /FLAGSHIP_AGENT_SLUGS\s*=\s*\[['"]dani['"],\s*['"]evan['"],\s*['"]amy['"],\s*['"]james['"]\]/);
+  assert.match(home, /PUBLIC_FLAGSHIP_SLUGS\s*=\s*\[['"]dani['"],\s*['"]evan['"],\s*['"]james['"]\]/);
   assert.match(home, /NEXT_PUBLIC_HIDE_AMY === ['"]true['"]/);
-  assert.match(home, /selectFlagshipAgents\(visibleAgents\)/);
-  assert.match(home, /selectConceptAgents\(visibleAgents\)/);
+  assert.match(home, /agent\.slug === ['"]amy['"]/);
+  assert.match(home, /STUDIO_SHOWCASE_AGENTS/);
 });
 
 test('Evan meeting concierge has a compact laptop-height presentation', () => {

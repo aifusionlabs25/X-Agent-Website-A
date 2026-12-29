@@ -1,0 +1,53 @@
+{
+  "slug": "tessa-falcon-ai-solutions",
+  "active": true,
+  "provider": "anam",
+  "agent_name": "Tessa",
+  "business_name": "Falcon AI Solutions",
+  "role_title": "Live AI Specialist",
+  "purpose": "",
+  "enabled_modules": [],
+  "module_config": {
+    "brand_logo_url": "https://www.tryfalcon.ai/",
+    "brand_primary_color": "#4339d0",
+    "brand_secondary_color": "#0c0d0d",
+    "spec_demo_disclosure": "true"
+  },
+  "collection_fields": [],
+  "knowledge_highlights": [
+    {
+      "question": "What does Falcon AI Solutions offer, and whom does it serve?",
+      "answer": "Falcon AI Solutions offers \u201cThink. Plan. Act.,\u201d a 14-week program for client teams to build a ranked portfolio, dependency view and board-ready roadmap across up to six functions. It also offers AI Use Case Prioritization and ROI+ as standalone options or within that program. Teams develop or assess the work, Falcon presents specified outputs, and leadership or the client makes decisions. The source does not describe implementation as part of the roadmap."
+    },
+    {
+      "question": "What is the core value of Falcon AI Solutions\u2019 Think. Plan. Act. program?",
+      "answer": "Think. Plan. Act. helps client teams build a ranked portfolio, dependency view and board-ready roadmap across up to six functions over 14 weeks. It includes an ROI scorecard workbook. Teams present the work; leadership decides. A roadmap is not an implementation commitment."
+    },
+    {
+      "question": "How do Falcon AI Solutions\u2019 Think. Plan. Act., AI Use Case Prioritization and ROI+ offerings differ?",
+      "answer": "Think. Plan. Act. is a 14-week program, covering up to six functions and producing a ranked portfolio, dependency view and board-ready roadmap. AI Use Case Prioritization is available standalone or in that program and produces scored rankings, visuals and alternative scenarios - not funding decisions or implementation. ROI+ is also available standalone or in the program; Falcon presents its shared outputs and a stage-specific fifth output to sponsors. These are distinct offerings and should not be treated as interchangeable."
+    },
+    {
+      "question": "What does Falcon AI Solutions\u2019 AI Use Case Prioritization do?",
+      "answer": "In AI Use Case Prioritization, teams rate ideas using shared criteria and weights. Falcon presents scored rankings, visuals and alternative scenarios. The work does not make funding decisions or implement use cases; teams retain a workflow opportunity guide, use-case generation instructions and a prioritization workbook template."
+    },
+    {
+      "question": "What decision authority remains with the client in Falcon AI Solutions\u2019 prioritization and strategy work?",
+      "answer": "In AI Use Case Prioritization, Falcon presents rankings, visuals and alternative scenarios, not funding decisions or implementation. In Think. Plan. Act., client teams present the work and leadership decides. Falcon\u2019s roadmap is not an implementation commitment."
+    },
+    {
+      "question": "What does Falcon AI Solutions\u2019 ROI+ include across all stages?",
+      "answer": "ROI+ is available standalone or within Think. Plan. Act. Falcon presents to sponsors. Its four shared outputs are an initiative performance summary, measurement gap analysis, competitive position assessment and Excel performance scorecard. A fifth output depends on the stage. ROI+ covers financial, business, operational and user-experience measures. Falcon supplies the scorecard and benchmarks; the client tracks return."
+    }
+  ],
+  "starter_prompts": [
+    "What does Falcon AI Solutions offer, and whom does it serve?",
+    "What is the core value of Falcon AI Solutions\u2019 Think. Plan. Act. program?",
+    "How do Falcon AI Solutions\u2019 Think. Plan. Act., AI Use Case Prioritization and ROI+ offerings differ?"
+  ],
+  "published_at": "2026-12-22T00:35:06.547360+00:00",
+  "source_job_id": "job-1e53a34b77f74e76",
+  "candidate_revision": 3,
+  "candidate_hash_short": "fc432d06",
+  "persona_id": "0c6697b3-0bd6-44f0-b3b1-1496c4d4ee0b"
+}

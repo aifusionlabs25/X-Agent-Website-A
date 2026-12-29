@@ -15,7 +15,7 @@ const faqs = [
     },
     {
         question: 'Are the showcase agents live client deployments?',
-        answer: 'No. AI Fusion Labs is a pre-revenue, founder-led studio. Every agent featured on this site is a working studio demonstration built to let you experience real voice, live on-screen tools, and email handoffs firsthand.',
+        answer: 'No. Every room on this site is an independent working studio demonstration built by AI Fusion Labs so you can test live voice, lifelike video, on-screen working surfaces, and structured handoffs firsthand before scoping your own build.',
     },
     {
         question: 'How does the Founder Pilot work, and why is it capped at 3 slots?',

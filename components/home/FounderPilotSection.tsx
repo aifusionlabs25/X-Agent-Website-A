@@ -59,7 +59,7 @@ export default function FounderPilotSection() {
 
                     <div className="max-w-md">
                         <p className="text-sm leading-6 text-[#cad3ce]">
-                            AI Fusion Labs is a pre-revenue, founder-led studio capped at three Founder Pilot slots at a time—so every build gets direct engineering, calm guardrails, and honest weekly review.
+                            AI Fusion Labs is a founder-led studio capped at three direct Founder Pilot builds per cohort—so every partner gets direct engineering, calm guardrails, and honest weekly review.
                         </p>
                         <div className="mt-4 flex flex-wrap items-center gap-4">
                             <Link

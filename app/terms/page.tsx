@@ -104,9 +104,9 @@ export default function TermsPage() {
                 <p>
                     The Services may rely on third-party categories including AI, avatar, voice, and video; email and
                     communications; geocoding and location; meeting and scheduling; hosting and storage; security; and
-                    operational services. Current Services directly use Anam for avatar, voice, video, session, and
-                    meeting-invite functions; AgentMail and Resend for email workflows; and Geoapify and the U.S. Census
-                    Geocoder for available Evan address geocoding.
+                    operational services. Current Services use specialized real-time AI avatar, voice, video, session, and
+                    meeting-invite infrastructure providers; AgentMail and Resend for email workflows; and Geoapify and the
+                    U.S. Census Geocoder for available Evan address geocoding.
                 </p>
                 <p>
                     Third-party services are subject to their own terms and policies. We do not control and do not make

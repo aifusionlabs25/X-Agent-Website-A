@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { ALL_AGENTS } from '@/lib/agents';
+import { findStudioShowcaseAgent } from '@/lib/studio/catalog';
 import { Play } from 'lucide-react';
 import EvanLandingPage from '@/components/evan/EvanLandingPage';
 import EvanMeetingScheduler from '@/components/evan/EvanMeetingScheduler';
@@ -50,8 +51,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AgentDetailPage({ params, searchParams }: Props) {
     const { slug } = await params;
     const resolvedSearchParams = await searchParams;
+    if (findStudioShowcaseAgent(slug)) {
+        redirect(`/studio/${slug}`);
+    }
     const agent = ALL_AGENTS.find((a) => a.slug === slug);
-    if (!agent) notFound();
+    if (!agent || agent.slug === 'taylor') {
+        redirect('/#agents');
+    }
 
     if (agent.slug === 'amy') {
         const rawMeetingProvider = Array.isArray(resolvedSearchParams.meeting)

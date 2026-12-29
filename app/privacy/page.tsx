@@ -85,9 +85,10 @@ export default function PrivacyPage() {
                     meeting and scheduling services; and hosting, storage, security, and operational services.
                 </p>
                 <p>
-                    The current Services directly use Anam for avatar, voice, video, session, and meeting-invite functions;
-                    AgentMail and Resend for email workflows; and Geoapify and the U.S. Census Geocoder for available Evan
-                    address geocoding. Provider-side retention, training, and independent logging practices may differ.
+                    The current Services use specialized third-party infrastructure providers for real-time AI avatar, voice,
+                    video, session, and meeting-invite functions; AgentMail and Resend for email workflows; and Geoapify
+                    and the U.S. Census Geocoder for available Evan address geocoding. Provider-side retention, training,
+                    and independent logging practices may differ.
                 </p>
                 <p>
                     We do not promise that providers never retain data, never log request metadata, or never use data for

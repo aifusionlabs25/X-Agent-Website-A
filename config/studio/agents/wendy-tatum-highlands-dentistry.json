@@ -1,0 +1,23 @@
+{
+  "slug": "wendy-tatum-highlands-dentistry",
+  "active": true,
+  "provider": "anam",
+  "agent_name": "Wendy",
+  "business_name": "Tatum Highlands Dentistry",
+  "role_title": "Patient Information Guide",
+  "purpose": "Ask Wendy about your first visit, insurance or office hours. This independent AI demo cannot book appointments. Please keep personal and health details private.",
+  "enabled_modules": [],
+  "module_config": {},
+  "collection_fields": [],
+  "knowledge_highlights": [],
+  "starter_prompts": [
+    "What should I bring to my first visit?",
+    "How does PPO billing work?",
+    "Can I visit after work on Wednesday?"
+  ],
+  "published_at": "2026-12-22T18:34:27.114455+00:00",
+  "source_job_id": "job-c894b69070eb4e97",
+  "candidate_revision": 12,
+  "candidate_hash_short": "93f953a8",
+  "persona_id": "ac639bc9-077d-4002-953b-8126b273098d"
+}

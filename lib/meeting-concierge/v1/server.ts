@@ -99,7 +99,7 @@ function parseJoinAt(raw: unknown, agentName: string) {
     const timestamp = Date.parse(raw);
     const now = Date.now();
     if (!Number.isFinite(timestamp) || timestamp < now + 60_000) throw new MeetingConciergeRequestError('Choose a time at least one minute from now', 400);
-    if (timestamp > now + MAX_SCHEDULE_AHEAD_MS) throw new MeetingConciergeRequestError('Anam meetings can be scheduled up to seven days ahead', 400);
+    if (timestamp > now + MAX_SCHEDULE_AHEAD_MS) throw new MeetingConciergeRequestError('Meetings can be scheduled up to seven days ahead', 400);
     return new Date(timestamp).toISOString();
 }
 
@@ -243,7 +243,7 @@ export function createMeetingConciergeHandlers(adapter: MeetingConciergeServerAd
             const payload = await boundedAnamJson(response);
             if (!response.ok) {
                 console.warn(`[${adapter.agentName} Meetings] Provider rejected invitation`, { status: response.status, provider: meeting.provider, sensitiveContentLogged: false });
-                return json({ error: response.status === 429 ? 'Anam meeting capacity is currently full' : `${adapter.agentName} could not be added to that meeting` }, { status: response.status === 429 ? 429 : 502 });
+                return json({ error: response.status === 429 ? 'Live meeting capacity is currently full' : `${adapter.agentName} could not be added to that meeting` }, { status: response.status === 429 ? 429 : 502 });
             }
             const invite = parseInvite(payload);
             return json({
@@ -259,7 +259,7 @@ export function createMeetingConciergeHandlers(adapter: MeetingConciergeServerAd
             if (error instanceof MeetingConciergeRequestError) return json({ error: error.message }, { status: error.status });
             const timedOut = error instanceof Error && error.name === 'AbortError';
             console.error(`[${adapter.agentName} Meetings] Invitation failed`, { reason: timedOut ? 'provider_timeout' : 'provider_error', sensitiveContentLogged: false });
-            return json({ error: timedOut ? 'Anam did not respond in time' : `${adapter.agentName} meeting invitations are temporarily unavailable` }, { status: 503 });
+            return json({ error: timedOut ? 'The live meeting service did not respond in time' : `${adapter.agentName} meeting invitations are temporarily unavailable` }, { status: 503 });
         } finally {
             clearTimeout(timeout);
         }
@@ -361,7 +361,7 @@ export function createMeetingConciergeHandlers(adapter: MeetingConciergeServerAd
                 return json({ error: error.message }, { status: error.status });
             }
             const timedOut = error instanceof Error && error.name === 'AbortError';
-            return json({ error: timedOut ? 'Anam did not respond in time' : `${adapter.agentName} meeting removal is temporarily unavailable` }, { status: 503 });
+            return json({ error: timedOut ? 'The live meeting service did not respond in time' : `${adapter.agentName} meeting removal is temporarily unavailable` }, { status: 503 });
         } finally {
             clearTimeout(timeout);
         }

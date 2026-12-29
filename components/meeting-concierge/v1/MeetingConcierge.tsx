@@ -160,7 +160,7 @@ function statusCopy(agentName: string, invite: MeetingConciergeInvite, joinState
     if (invite.status === 'pending' && invite.joinAt) return `${agentName} is scheduled and will connect separately at the time below.`;
     if (invite.status === 'pending') return `${agentName} is connecting separately now. Watch the lobby and participant list.`;
     if (invite.status === 'failed') return `${agentName} could not enter this meeting. Review the status below before trying again.`;
-    if (invite.status === 'cancelled' || joinState === 'left') return `${agentName} has left the meeting and the Anam session is no longer active.`;
+    if (invite.status === 'cancelled' || joinState === 'left') return `${agentName} has left the meeting and the live session is no longer active.`;
     if (invite.status === 'ended' || joinState === 'done') return `${agentName}'s meeting session has ended.`;
     return 'The meeting invitation has finished.';
 }
@@ -351,7 +351,7 @@ export default function MeetingConcierge({ adapter, initialProvider, styles }: M
                 {restoredInvite && persistInvite ? <p className={styles.restoredNote}>Restored from this browser so you can continue monitoring or remove {adapter.agent.name}.</p> : null}
                 <div className={styles.liveStatus} data-status={invite.status} role="status" aria-live="polite">
                     <span aria-hidden="true" />
-                    <div><strong>{joinState || invite.status.replaceAll('_', ' ')}</strong><small>This follows {adapter.agent.name}&apos;s Anam participant—not the meeting window on your computer.</small></div>
+                    <div><strong>{joinState || invite.status.replaceAll('_', ' ')}</strong><small>This follows {adapter.agent.name}&apos;s live meeting participant—not the meeting window on your computer.</small></div>
                 </div>
                 <dl className={styles.confirmFacts}>
                     <div><dt>Platform</dt><dd>{PROVIDER_COPY[provider].name}</dd></div>
@@ -363,7 +363,7 @@ export default function MeetingConcierge({ adapter, initialProvider, styles }: M
                 {invite.statusReason ? <p className={styles.error}>{invite.statusReason}</p> : null}
                 {confirmingRemoval && persistInvite && !terminal ? <div className={styles.dangerPanel} role="alert">
                     <TriangleAlert size={20} />
-                    <div><strong>{invite.status === 'pending' ? 'Cancel this invitation?' : `Remove ${adapter.agent.name} now?`}</strong><p>{invite.status === 'pending' ? `${adapter.agent.name} will not join this meeting.` : `${adapter.agent.name} will leave immediately and the Anam meeting session will end.`}</p></div>
+                    <div><strong>{invite.status === 'pending' ? 'Cancel this invitation?' : `Remove ${adapter.agent.name} now?`}</strong><p>{invite.status === 'pending' ? `${adapter.agent.name} will not join this meeting.` : `${adapter.agent.name} will leave immediately and the live meeting session will end.`}</p></div>
                     <button type="button" className={styles.secondaryButton} onClick={() => setConfirmingRemoval(false)} disabled={removing}>Keep meeting</button>
                     <button type="button" className={styles.dangerButton} onClick={removeInvite} disabled={removing}>{removing ? <LoaderCircle className={styles.spinner} size={16} /> : <LogOut size={16} />} Confirm</button>
                 </div> : null}

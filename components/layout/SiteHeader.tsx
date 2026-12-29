@@ -12,10 +12,11 @@ export default function SiteHeader() {
         || pathname === '/demo/evan'
         || pathname === '/agents/dani'
         || pathname === '/demo/dani'
+        || pathname?.startsWith('/studio/')
     ) return null;
 
     return (
-        <header className={`${styles.root} sticky top-0 left-0 right-0 z-50 border-b border-[#c9c3b4]/85 bg-[#f8f4e9]/92 backdrop-blur-md`}>
+        <header className={`${styles.root} sticky top-0 left-0 right-0 z-50 border-b border-[#c9c3b4]/85 bg-[#f8f4e9]/94 backdrop-blur-md`}>
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
                 <Link
                     href="/"
@@ -30,17 +31,23 @@ export default function SiteHeader() {
                         href="/#agents"
                         className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] sm:inline"
                     >
-                        Studio Demos
+                        Flagships
+                    </Link>
+                    <Link
+                        href="/#industry-showcase"
+                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] md:inline"
+                    >
+                        Industry Showcase
                     </Link>
                     <Link
                         href="/#founder-pilot"
-                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] md:inline"
+                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] lg:inline"
                     >
                         Founder Pilot
                     </Link>
                     <Link
                         href="/#faq"
-                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] lg:inline"
+                        className="hidden transition-colors hover:text-[#126e64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#126e64] xl:inline"
                     >
                         FAQ
                     </Link>

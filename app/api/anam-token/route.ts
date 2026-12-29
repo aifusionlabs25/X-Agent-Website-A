@@ -400,7 +400,7 @@ export async function POST(req: Request) {
             if (launch) await deleteAmyAnamLaunch(launch.launchId).catch(() => undefined);
             console.error('Failed to fetch Anam session token:', { status: response.status });
             return noStoreJson(
-                { error: 'Failed to authenticate with Anam' },
+                { error: 'Unable to authenticate the live studio session' },
                 { status: response.status }
             );
         }

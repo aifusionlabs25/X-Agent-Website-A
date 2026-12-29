@@ -9,25 +9,26 @@
     --studio-rust: #d55538;
     --studio-line: #c9c3b4;
     --studio-forest: #151b19;
-    --studio-forest-deep: #0f1613;
-    font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+    --studio-forest-deep: #0b1210;
+    font-family: var(--font-studio-sans), "Plus Jakarta Sans", "Avenir Next", system-ui, sans-serif;
     color: var(--studio-ink);
 }
 
 .display {
-    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-    font-variation-settings: "opsz" 72;
+    font-family: var(--font-studio-display), "Fraunces", "Iowan Old Style", Georgia, serif;
+    font-variation-settings: "opsz" 72, "SOFT" 40;
 }
 
 .mono {
-    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-family: var(--font-studio-mono), "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
 }
 
 .paper {
     position: relative;
     isolation: isolate;
     background:
-        radial-gradient(circle at 14% 8%, rgb(255 255 255 / 72%), transparent 34rem),
+        radial-gradient(circle at 14% 8%, rgb(255 255 255 / 78%), transparent 36rem),
+        radial-gradient(circle at 88% 82%, rgb(18 110 100 / 5%), transparent 32rem),
         var(--studio-paper);
 }
 
@@ -39,8 +40,8 @@
     content: "";
     opacity: 0.22;
     background-image:
-        repeating-linear-gradient(0deg, rgb(36 45 41 / 2.4%) 0, rgb(36 45 41 / 2.4%) 1px, transparent 1px, transparent 4px),
-        repeating-linear-gradient(90deg, rgb(36 45 41 / 1.8%) 0, rgb(36 45 41 / 1.8%) 1px, transparent 1px, transparent 7px);
+        repeating-linear-gradient(0deg, rgb(36 45 41 / 2.2%) 0, rgb(36 45 41 / 2.2%) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgb(36 45 41 / 1.6%) 0, rgb(36 45 41 / 1.6%) 1px, transparent 1px, transparent 7px);
 }
 
 .paperDeep {
@@ -65,8 +66,8 @@
     position: relative;
     isolation: isolate;
     background:
-        radial-gradient(circle at 82% 14%, rgb(18 110 100 / 24%), transparent 34rem),
-        radial-gradient(circle at 12% 92%, rgb(213 85 56 / 12%), transparent 28rem),
+        radial-gradient(circle at 82% 14%, rgb(18 110 100 / 26%), transparent 34rem),
+        radial-gradient(circle at 12% 92%, rgb(213 85 56 / 14%), transparent 28rem),
         var(--studio-forest);
     color: #f8f4e9;
 }

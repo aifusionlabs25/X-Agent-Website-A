@@ -52,7 +52,7 @@ export default function BetaSignupSection() {
                         <div className="mb-4 h-[2px] w-12 bg-[#d55538]" aria-hidden="true" />
                         <p className={`${styles.mono} inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-[#126e64]`}>
                             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#d55538]" />
-                            3 Founder Pilot Slots · Pre-Revenue Studio
+                            Founder-Led Studio · 3 Direct Pilot Builds
                         </p>
                         <h2
                             id="founder-pilot-form-heading"

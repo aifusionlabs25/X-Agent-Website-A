@@ -1812,7 +1812,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     evanCloseCoordinator?.dispose();
                     daniCloseCoordinator?.dispose();
                     amyCloseCoordinator?.dispose();
-                    if (!isEvan) console.log('Anam connection closed');
+                    if (!isEvan) console.log('Studio connection closed');
 
                     if (sessionSpineActive) {
                         if (isMounted) setIsFinalizing(true);
@@ -2503,7 +2503,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                     <div className="flex flex-col items-center space-y-4">
                         <div className={`h-12 w-12 animate-spin rounded-full border-4 ${evanPlannerEnabled ? 'border-[#5d24d6]/40 border-t-[#ffc857]' : 'border-zinc-700 border-t-white'}`}></div>
                         <p className={`animate-pulse text-sm uppercase tracking-widest ${evanPlannerEnabled ? 'text-[#ffdc8a]' : 'text-white'}`}>
-                            {evanPlannerEnabled ? 'Preparing your Mullins concierge…' : personaId === DANI_PERSONA_ID ? 'Preparing studio stream…' : 'Establishing Neural Link...'}
+                            {evanPlannerEnabled ? 'Preparing your Mullins concierge…' : personaId === DANI_PERSONA_ID ? 'Preparing studio stream…' : 'Preparing live studio session…'}
                         </p>
                     </div>
                 </div>
