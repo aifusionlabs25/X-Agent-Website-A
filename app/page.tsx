@@ -1,6 +1,6 @@
 import HeroBillboard from '@/components/home/HeroBillboard';
-import RealSessionSection from '@/components/home/RealSessionSection';
 import StudioShowcaseSection from '@/components/home/StudioShowcaseSection';
+import RealSessionSection from '@/components/home/RealSessionSection';
 import FounderPilotSection from '@/components/home/FounderPilotSection';
 import FAQSection from '@/components/home/FAQSection';
 import BetaSignupSection from '@/components/home/BetaSignupSection';
@@ -26,17 +26,17 @@ export default function HomePage() {
       {/* Architectural Editorial Hero with Interactive Multi-Room Stage */}
       <HeroBillboard />
 
-      {/* 9:38 PM Contrast + Real Inspectable 7 AM Handoff Email */}
-      <RealSessionSection />
-
-      {/* 3-Tier Curated Studio: Open Flagships + Amy Private Preview + 6 Industry Demos */}
+      {/* 3-Tier Curated Studio Directly Below Hero: Flagships + Amy Private Preview + 6 Industry Rooms */}
       <StudioShowcaseSection
         publicFlagships={publicFlagships}
         amyAgent={amyAgent}
         industryAgents={STUDIO_SHOWCASE_AGENTS}
       />
 
-      {/* Founder-Led 5-Step Pilot Process */}
+      {/* Backend Tooling, CRM/API/Webhook Capabilities & 1-2 Minute Handoff Preview */}
+      <RealSessionSection />
+
+      {/* Flexible Scope-Driven Founder Pilots */}
       <FounderPilotSection />
 
       {/* Grounded FAQ */}

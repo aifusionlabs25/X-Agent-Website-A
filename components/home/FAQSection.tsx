@@ -7,7 +7,11 @@ import styles from './StudioEditorial.module.css';
 const faqs = [
     {
         question: 'What makes an X Agent different from a standard website chatbot?',
-        answer: 'X Agents combine real-time voice and video presence with live on-screen working surfaces—like a Move Planner, Legal Pad, or SDR Workbench—followed by a structured same-night email handoff to your inbox.',
+        answer: 'X Agents pair real-time voice and lifelike video with custom backend tooling—live on-screen working surfaces, SDR qualification logic, CRM and API integrations, webhooks, and structured email handoffs delivered to your inbox within 1–2 minutes so your team can act immediately.',
+    },
+    {
+        question: 'How fast do email handoffs and backend triggers fire?',
+        answer: 'Structured email summaries, verified intake details, and downstream webhook or CRM actions are typically delivered within 1–2 minutes after the conversation wraps—giving owners and sales reps immediate, actionable context while buyer intent is still high.',
     },
     {
         question: 'How do you keep answers grounded and reduce mistakes?',
@@ -18,12 +22,12 @@ const faqs = [
         answer: 'No. Every room on this site is an independent working studio demonstration built by AI Fusion Labs so you can test live voice, lifelike video, on-screen working surfaces, and structured handoffs firsthand before scoping your own build.',
     },
     {
-        question: 'How does the Founder Pilot work, and why is it capped at 3 slots?',
-        answer: 'We cap the Founder Pilot at three slots so every partner works directly with the founder: a 30-minute Fit Call, a 48-hour branded preview, Week 2 go-live via a 5–15 minute embed snippet, weekly 15-minute tuning, and a Day 90 review.',
+        question: 'How long does a Founder Pilot take to build and launch?',
+        answer: 'Timelines depend on your specific scope and backend integrations. Focused front-door or intake demos move quickly, while custom SDR builds with deeper CRM, API, or multi-panel workbench integrations naturally take additional build and testing time. We confirm clear milestones and commercial terms upfront on your Fit Call.',
     },
     {
         question: 'Do I have to hand over website passwords or rebuild my site?',
-        answer: 'Never. We never ask for website or CMS passwords. Going live takes a small embed snippet your team or webmaster can drop in within 5 to 15 minutes.',
+        answer: 'Never. We never ask for website or CMS passwords. Going live takes a lightweight embed snippet your team or webmaster controls completely.',
     },
     {
         question: 'How are visitor privacy and session boundaries handled?',
@@ -57,7 +61,7 @@ export default function FAQSection() {
                         Frequently Asked Questions
                     </h2>
                     <p className="mt-4 max-w-sm text-sm leading-6 text-[#5d645d]">
-                        Plain answers about how studio demos work, what the Founder Pilot includes, and where human review stays in charge.
+                        Plain answers about how studio demos work, what backend integrations are possible, and how Founder Pilots are scoped.
                     </p>
                 </div>
 

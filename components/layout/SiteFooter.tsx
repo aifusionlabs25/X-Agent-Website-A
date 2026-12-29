@@ -27,10 +27,10 @@ export default function SiteFooter() {
                             AI Fusion Labs · X Agents
                         </Link>
                         <p className="mt-4 max-w-sm text-sm leading-6 text-[#5d645d]">
-                            Founder-led AI studio building live voice and video X Agents with on-screen working surfaces and structured same-night email handoffs.
+                            Founder-led AI studio building live voice and video X Agents with custom backend integrations and structured email handoffs delivered in 1–2 minutes.
                         </p>
                         <p className={`${styles.mono} mt-4 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#126e64]`}>
-                            Founder-Led Studio · 3 Direct Pilot Builds per Cohort
+                            Founder Pilots Available · Built Directly With the Founder
                         </p>
                     </div>
 
@@ -49,7 +49,7 @@ export default function SiteFooter() {
                                 Industry Showcase
                             </Link>
                             <Link href="/#real-session" className="transition-colors hover:text-[#126e64]">
-                                Sample Morning Handoff
+                                Backend Modules &amp; Handoffs
                             </Link>
                             <Link href="/#founder-pilot" className="transition-colors hover:text-[#126e64]">
                                 Founder Pilot
@@ -71,7 +71,7 @@ export default function SiteFooter() {
                                 X (Twitter)
                             </a>
                             <Link href="/#beta-signup" className="transition-colors hover:text-[#126e64]">
-                                Request a Founder Pilot Slot
+                                Request a Founder Pilot
                             </Link>
                         </nav>
                         <div className="mt-5 flex flex-col gap-2 text-xs text-[#5d645d]">

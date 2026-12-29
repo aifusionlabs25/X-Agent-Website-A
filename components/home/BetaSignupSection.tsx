@@ -46,44 +46,44 @@ export default function BetaSignupSection() {
             className={`${styles.root} ${styles.paper} px-5 py-20 sm:px-8 sm:py-24`}
         >
             <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)] lg:gap-14">
-                {/* Honest 3 Founder Pilot Slots Column */}
+                {/* Founder Pilots Column */}
                 <div className="flex flex-col justify-between">
                     <div>
                         <div className="mb-4 h-[2px] w-12 bg-[#d55538]" aria-hidden="true" />
                         <p className={`${styles.mono} inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-[#126e64]`}>
                             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#d55538]" />
-                            Founder-Led Studio · 3 Direct Pilot Builds
+                            Founder Pilots Available
                         </p>
                         <h2
                             id="founder-pilot-form-heading"
                             className={`${styles.display} mt-3 max-w-[13ch] text-[clamp(2.35rem,4.8vw,3.9rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[#151b19]`}
                         >
-                            Request a Founder Pilot Slot.
+                            Request a Founder Pilot.
                         </h2>
                         <p className="mt-4 max-w-lg text-[15px] leading-7 text-[#525953]">
-                            We are taking at most three Founder Pilot partners right now. Tell us where after-hours or intake conversations slip through the cracks—we&apos;ll start with an honest 30-minute Fit Call and, if it fits, build a 48-hour branded preview.
+                            Tell us where inbound inquiries, sales qualification, or intake workflows need faster follow-through. We&apos;ll start with a focused Fit Call to map your exact rules, backend integrations, and realistic build timeline.
                         </p>
 
                         <dl className="mt-8 space-y-3 border-t border-[#c9c3b4] pt-6 text-sm">
                             <div className="flex items-start gap-3">
                                 <CheckCircle2 aria-hidden="true" size={16} className="mt-1 shrink-0 text-[#126e64]" />
                                 <div>
-                                    <dt className="font-bold text-[#151b19]">Direct founder build &amp; weekly tuning</dt>
-                                    <dd className="text-[13px] leading-5 text-[#5d645d]">No handoff to a junior queue. Weekly 15-minute tuning built into the pilot.</dd>
+                                    <dt className="font-bold text-[#151b19]">Direct founder engineering &amp; custom modules</dt>
+                                    <dd className="text-[13px] leading-5 text-[#5d645d]">Built around your exact rules—from 1–2 minute email handoffs to CRM, API, and webhook triggers.</dd>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
                                 <CheckCircle2 aria-hidden="true" size={16} className="mt-1 shrink-0 text-[#126e64]" />
                                 <div>
                                     <dt className="font-bold text-[#151b19]">Zero website passwords required</dt>
-                                    <dd className="text-[13px] leading-5 text-[#5d645d]">Live in Week 2 with a 5–15 minute embed snippet you control.</dd>
+                                    <dd className="text-[13px] leading-5 text-[#5d645d]">Deploys via a lightweight embed snippet your team controls—no CMS handoffs or site rebuild.</dd>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
                                 <CheckCircle2 aria-hidden="true" size={16} className="mt-1 shrink-0 text-[#126e64]" />
                                 <div>
-                                    <dt className="font-bold text-[#151b19]">Honest scope before commercial terms</dt>
-                                    <dd className="text-[13px] leading-5 text-[#5d645d]">Clear one-time build and monthly rate discussed directly once scope is verified.</dd>
+                                    <dt className="font-bold text-[#151b19]">Clear scope &amp; timeline before commercial terms</dt>
+                                    <dd className="text-[13px] leading-5 text-[#5d645d]">Realistic build milestones, one-time build fee, and ongoing monthly rate agreed upfront once scope is verified.</dd>
                                 </div>
                             </div>
                         </dl>
@@ -114,7 +114,7 @@ export default function BetaSignupSection() {
                             Founder Pilot Intake
                         </span>
                         <span className={`${styles.mono} rounded-[2px] bg-[#e1ebe3] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#126e64]`}>
-                            3 Slots Open
+                            Open for Scoping
                         </span>
                     </div>
 
@@ -127,7 +127,7 @@ export default function BetaSignupSection() {
                                 You&apos;re on the Founder Pilot list.
                             </h3>
                             <p className="mt-3 text-sm leading-6 text-[#3a423e]">
-                                Thank you for reaching out. We&apos;ll follow up within one business day to schedule your 30-minute Fit Call and see whether a 48-hour branded preview makes sense for your workflow.
+                                Thank you for reaching out. We&apos;ll follow up directly to schedule a Fit Call and map the right modules, integrations, and timeline for your workflow.
                             </p>
                             <div className="mt-6 flex flex-wrap gap-3">
                                 <Link
@@ -202,12 +202,12 @@ export default function BetaSignupSection() {
                                     className="h-12 w-full rounded-[3px] border border-[#bdb6a6] bg-[#f8f4e9]/70 px-4 text-sm text-[#151b19] outline-none transition-[border-color,background-color,box-shadow] hover:bg-white focus-visible:border-[#126e64] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#126e64]/20"
                                 >
                                     <option value="">Select a workflow...</option>
-                                    <option value="After-Hours Front Door">After-Hours Front Door &amp; Intake</option>
-                                    <option value="Customer Intake">Structured Intake &amp; Same-Night Handoff</option>
-                                    <option value="Sales SDR">Live Qualification &amp; Executive Discovery</option>
-                                    <option value="Lead Nurturing">Lead Capture &amp; Follow-Up</option>
-                                    <option value="Support Triage">Service Triage &amp; Routing</option>
-                                    <option value="Other">Other Workflow</option>
+                                    <option value="Sales SDR">Live Sales SDR Qualification &amp; Routing</option>
+                                    <option value="After-Hours Front Door">After-Hours Front Door &amp; Instant Intake</option>
+                                    <option value="Customer Intake">Structured Intake + CRM / API / Webhook Handoff</option>
+                                    <option value="Lead Nurturing">Lead Capture &amp; 1–2 Min Inbox Follow-Up</option>
+                                    <option value="Support Triage">Service Triage &amp; Concierge Guidance</option>
+                                    <option value="Other">Custom X Agent Build</option>
                                 </select>
                             </div>
 
@@ -222,7 +222,7 @@ export default function BetaSignupSection() {
                                 disabled={status === 'sending'}
                                 className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 rounded-[3px] bg-[#126e64] px-6 text-sm font-extrabold text-white shadow-[0_12px_30px_rgba(18,110,100,.16)] transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-[#0d5d54] hover:shadow-[0_16px_36px_rgba(18,110,100,.22)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d55538] disabled:translate-y-0 disabled:cursor-wait disabled:opacity-60 motion-reduce:transform-none"
                             >
-                                {status === 'sending' ? 'Submitting request...' : 'Request a Founder Pilot Slot'}
+                                {status === 'sending' ? 'Submitting request...' : 'Request a Founder Pilot'}
                                 {status !== 'sending' && <ArrowRight aria-hidden="true" size={16} />}
                             </button>
 

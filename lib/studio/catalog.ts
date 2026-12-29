@@ -131,7 +131,7 @@ export const STUDIO_SHOWCASE_AGENTS: ReadonlyArray<StudioShowcaseAgent> = [
     ],
     sampleHandoff: {
       title: 'New-Patient Inquiry Summary',
-      recipientLabel: 'Front Desk Morning Brief',
+      recipientLabel: 'Front Desk Instant Brief',
       items: [
         { label: 'Topic', value: 'First-visit checklist & PPO insurance billing' },
         { label: 'Timing Asked', value: 'Late-afternoon / Wednesday availability' },
@@ -198,7 +198,7 @@ export const STUDIO_SHOWCASE_AGENTS: ReadonlyArray<StudioShowcaseAgent> = [
       recipientLabel: 'Advisory Follow-Up',
       items: [
         { label: 'Bottleneck', value: 'Missed evening & weekend quote inquiries' },
-        { label: 'Recommended Start', value: 'Single after-hours intake room with morning email brief' },
+        { label: 'Recommended Start', value: 'Single front-door intake room with 1–2 minute email handoff' },
         { label: 'Guardrail', value: 'Approved services & hours only; no unverified pricing' },
       ],
       openQuestion: 'Confirm top 10 recurring customer questions for initial build.',

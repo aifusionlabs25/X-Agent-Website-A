@@ -2398,7 +2398,7 @@ export default function AnamPlayer({ personaId, sessionVariant, audioBridge, eva
                 await anamClient.streamToVideoElement('persona-video');
 
             } catch (err) {
-                console.error('Anam Initialization Error:', err);
+                console.error('Studio Initialization Error:', err);
                 if (isMounted) {
                     setError(
                         err instanceof Error ? err.message : 'Failed to connect to the agent. Please try again later.',

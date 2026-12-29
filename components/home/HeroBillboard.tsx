@@ -32,7 +32,7 @@ const STAGE_PREVIEW_ROOMS: ReadonlyArray<StagePreviewRoom> = [
         href: '/agents/dani',
         ctaLabel: 'Step into Dani’s room',
         artifactLabel: 'Live Solution Pad',
-        artifactSnippet: 'Frames bottlenecks, maps X Factory build stages, & drafts verified recap',
+        artifactSnippet: 'Frames bottlenecks, maps X Factory build stages, & sends recap in 1–2 min',
     },
     {
         id: 'evan',
@@ -45,14 +45,14 @@ const STAGE_PREVIEW_ROOMS: ReadonlyArray<StagePreviewRoom> = [
         href: '/agents/evan',
         ctaLabel: 'Open Evan + Move Planner',
         artifactLabel: 'Move Planner + Map',
-        artifactSnippet: 'Gilbert → Chandler, AZ · 2nd-floor stairs · Same-night dispatch brief',
+        artifactSnippet: 'Gilbert → Chandler, AZ · 2nd-floor stairs · Instant dispatch brief',
     },
     {
         id: 'james',
         roomCode: 'Room 03 / James',
         name: 'James',
         role: 'Legal Intake Specialist',
-        headline: 'Calm after-hours legal intake with confirmed facts vs. open questions.',
+        headline: 'Calm guided legal intake with confirmed facts vs. open questions.',
         portraitSrc: '/agents/thumbnails/james-knowles-cara4-20261001.png',
         portraitPosition: 'object-[50%_18%]',
         href: '/demo/james',
@@ -84,10 +84,10 @@ export default function HeroBillboard() {
             aria-labelledby="studio-hero-heading"
             className={`${styles.root} ${styles.paper} overflow-hidden border-b border-[#c9c3b4]`}
         >
-            <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:grid-cols-[minmax(0,1.06fr)_minmax(23rem,.94fr)] lg:gap-14 lg:pb-24 lg:pt-16">
+            <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 pb-14 pt-8 sm:px-8 sm:pb-18 sm:pt-12 lg:grid-cols-[minmax(0,1.06fr)_minmax(23rem,.94fr)] lg:gap-14 lg:pb-20 lg:pt-12">
                 {/* Editorial Copy Column */}
                 <div className={styles.entrance}>
-                    <div className="mb-5 h-[2px] w-14 bg-[#d55538]" aria-hidden="true" />
+                    <div className="mb-4 h-[2px] w-14 bg-[#d55538]" aria-hidden="true" />
                     <p className={`${styles.mono} inline-flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[#126e64] sm:text-[11px]`}>
                         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#d55538]" />
                         Meet Dani · Live Studio Front Door
@@ -95,16 +95,16 @@ export default function HeroBillboard() {
 
                     <h1
                         id="studio-hero-heading"
-                        className={`${styles.display} mt-4 max-w-[11ch] text-[clamp(3.15rem,7.2vw,5.45rem)] font-semibold leading-[0.9] tracking-[-0.048em] text-[#151b19]`}
+                        className={`${styles.display} mt-4 max-w-[11ch] text-[clamp(3.15rem,7vw,5.35rem)] font-semibold leading-[0.9] tracking-[-0.048em] text-[#151b19]`}
                     >
                         A Front Door That Never Closes.
                     </h1>
 
-                    <p className="mt-6 max-w-[36rem] text-[15px] leading-7 text-[#48504a] sm:text-[17px] sm:leading-8">
-                        AI Fusion Labs builds real-time voice and video X Agents for after-hours intake and live front-door conversations. Visitors talk face-to-face under your approved rules, watch real working artifacts take shape on screen, and trigger a structured same-night email handoff to your inbox.
+                    <p className="mt-5 max-w-[36rem] text-[15px] leading-7 text-[#48504a] sm:text-[17px] sm:leading-8">
+                        AI Fusion Labs builds real-time voice and video X Agents wired directly into your workflows. Visitors speak face-to-face under your approved rules, watch live working surfaces take shape on screen, and trigger structured email handoffs, webhooks, or CRM updates within 1–2 minutes so your team can act immediately.
                     </p>
 
-                    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                         <Link
                             href="/agents/dani"
                             className="group inline-flex min-h-[3.35rem] items-center justify-center gap-3 rounded-[3px] bg-[#126e64] px-7 text-sm font-extrabold text-white shadow-[0_16px_38px_rgba(18,110,100,.22)] transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-[#0d5d54] hover:shadow-[0_20px_44px_rgba(18,110,100,.28)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d55538] motion-reduce:transform-none"
@@ -128,12 +128,12 @@ export default function HeroBillboard() {
                             className={`${styles.mono} inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4c534d] underline decoration-[#c9c3b4] underline-offset-4 transition-colors hover:text-[#126e64] hover:decoration-[#126e64]`}
                         >
                             <Mail aria-hidden="true" size={13} className="text-[#126e64]" />
-                            No mic right now? Inspect a real 7:00 AM handoff email
+                            See backend integrations &amp; a live 1–2 min inbox handoff
                         </Link>
                     </div>
 
                     {/* Studio Proof Ledger */}
-                    <dl className="mt-10 grid grid-cols-1 gap-4 border-t border-[#c9c3b4] pt-6 sm:grid-cols-3 sm:gap-6">
+                    <dl className="mt-9 grid grid-cols-1 gap-4 border-t border-[#c9c3b4] pt-6 sm:grid-cols-3 sm:gap-6">
                         <div>
                             <dt className={`${styles.mono} text-[10px] font-bold uppercase tracking-[0.15em] text-[#126e64]`}>
                                 9 Open Live Rooms
@@ -144,18 +144,18 @@ export default function HeroBillboard() {
                         </div>
                         <div>
                             <dt className={`${styles.mono} text-[10px] font-bold uppercase tracking-[0.15em] text-[#126e64]`}>
-                                Live Work on Screen
+                                Custom Backend Tooling
                             </dt>
                             <dd className="mt-1.5 text-[13px] leading-5 text-[#4c534d]">
-                                Route maps, legal pads, and executive briefs assembled live during the call.
+                                Live workbenches, CRM &amp; API integrations, webhooks, and SDR qualification tailored per client.
                             </dd>
                         </div>
                         <div>
                             <dt className={`${styles.mono} text-[10px] font-bold uppercase tracking-[0.15em] text-[#126e64]`}>
-                                Same-Night Handoff
+                                1–2 Min Actionable Handoff
                             </dt>
                             <dd className="mt-1.5 text-[13px] leading-5 text-[#4c534d]">
-                                Confirmed facts and open unknowns delivered cleanly to your inbox before 8 AM.
+                                Structured recaps and action items hit your inbox within 1–2 minutes so your team can move fast.
                             </dd>
                         </div>
                     </dl>
@@ -193,7 +193,7 @@ export default function HeroBillboard() {
                     </div>
 
                     <div className="relative overflow-hidden rounded-[8px] border border-[#151b19]/20 bg-[#131b18] p-2.5 shadow-[0_32px_80px_rgba(21,27,25,.2)]">
-                        <div className="relative aspect-[4/4.65] w-full overflow-hidden rounded-[5px] bg-[#18231f]">
+                        <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-[5px] bg-[#18231f]">
                             <Image
                                 key={activeRoom.id}
                                 src={activeRoom.portraitSrc}

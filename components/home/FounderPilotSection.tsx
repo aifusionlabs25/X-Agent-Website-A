@@ -2,36 +2,34 @@ import { ArrowRight, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import styles from './StudioEditorial.module.css';
 
-const PILOT_STEPS = [
+const PILOT_PHASES = [
     {
         step: '01',
-        title: 'Fit Call',
-        timing: '30 Minutes',
-        description: 'Map where after-hours or intake inquiries stall and decide honestly whether a live X Agent fits—or whether a simpler tool is better.',
+        title: 'Discovery & Fit Call',
+        timing: 'Phase 01 · Scope',
+        description:
+            'Map where high-intent inquiries or sales qualification stall, identify the exact backend integrations needed (email, CRM, APIs, webhooks), and decide honestly whether an X Agent is the right fit.',
     },
     {
         step: '02',
-        title: '48-Hr Branded Preview',
-        timing: 'Within 48 Hours',
-        description: 'Test a working preview grounded in your approved public rules so you hear the tone and boundaries before committing.',
+        title: 'Custom Branded Preview',
+        timing: 'Phase 02 · Prototype',
+        description:
+            'Experience a working preview grounded in your approved knowledge, tone, and qualification boundaries—so you can test live conversations before rolling out to visitors.',
     },
     {
         step: '03',
-        title: 'Week 2 Live',
-        timing: '5–15 Min Snippet',
-        description: 'Add a lightweight embed snippet to your site. Zero website passwords, zero CMS handoffs, and no site rebuild required.',
+        title: 'Backend Wiring & Launch',
+        timing: 'Phase 03 · Rollout',
+        description:
+            'Connect your 1–2 minute email handoffs, CRM/API hooks, and live on-screen tools, then go live with a lightweight embed snippet—zero website passwords or site rebuild required.',
     },
     {
         step: '04',
-        title: 'Weekly 15-Min Tuning',
-        timing: 'Every Week',
-        description: 'Review real evening handoff summaries together, refine phrasing, and close edge cases directly with the founder.',
-    },
-    {
-        step: '05',
-        title: 'Day 90 Review',
-        timing: 'Clear Checkpoint',
-        description: 'Inspect 90 days of real sessions and handoff quality together—continue, expand scope, or part ways cleanly.',
+        title: 'Direct Founder Tuning',
+        timing: 'Phase 04 · Iterate',
+        description:
+            'Review live call summaries and handoff quality together, tighten qualification paths, and layer on new backend modules or workflows as your needs evolve.',
     },
 ];
 
@@ -47,26 +45,26 @@ export default function FounderPilotSection() {
                     <div className="max-w-2xl">
                         <div className="mb-4 h-[2px] w-12 bg-[#d55538]" aria-hidden="true" />
                         <p className={`${styles.mono} text-[10px] font-bold uppercase tracking-[0.17em] text-[#9be8ce]`}>
-                            Founder Pilot · 3 Slots Max
+                            Founder Pilots Available
                         </p>
                         <h2
                             id="founder-pilot-heading"
                             className={`${styles.display} mt-3 text-[clamp(2.3rem,4.7vw,3.8rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#f8f4e9]`}
                         >
-                            From Fit Call to Live Front Door in Two Weeks.
+                            Scoped Around Your Workflow. Built Directly With the Founder.
                         </h2>
                     </div>
 
                     <div className="max-w-md">
                         <p className="text-sm leading-6 text-[#cad3ce]">
-                            AI Fusion Labs is a founder-led studio capped at three direct Founder Pilot builds per cohort—so every partner gets direct engineering, calm guardrails, and honest weekly review.
+                            Every X Agent is tailored to your specific conversation rules, SDR qualification logic, and backend integrations. Because scope varies from fast single-room intake builds to deeper CRM and API workflows, timelines are agreed upfront based on what you actually need.
                         </p>
                         <div className="mt-4 flex flex-wrap items-center gap-4">
                             <Link
                                 href="#beta-signup"
                                 className="group inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#f8f4e9] underline decoration-[#d55538] underline-offset-4 transition-colors hover:text-[#9be8ce]"
                             >
-                                Request one of 3 slots
+                                Request a Founder Pilot
                                 <ArrowRight aria-hidden="true" size={14} className="transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
                             </Link>
                             <span className={`${styles.mono} inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-[#9be8ce]/90`}>
@@ -77,9 +75,9 @@ export default function FounderPilotSection() {
                     </div>
                 </div>
 
-                {/* 5-Step Horizontal Process */}
-                <ol className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-                    {PILOT_STEPS.map((item) => (
+                {/* 4-Phase Flexible Process */}
+                <ol className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    {PILOT_PHASES.map((item) => (
                         <li
                             key={item.step}
                             className="relative flex flex-col justify-between rounded-[5px] border border-white/12 bg-white/[0.03] p-5 backdrop-blur-sm transition-colors hover:border-[#77ffb2]/35 hover:bg-white/[0.055]"

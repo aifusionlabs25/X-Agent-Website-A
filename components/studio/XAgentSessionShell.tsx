@@ -959,7 +959,7 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
                 Thanks for testing {agent.displayName}.
               </h2>
               <p className="mt-2.5 text-sm leading-6 text-white/70">
-                Want to see how AI Fusion Labs can tailor a live X Agent like this around your own rules and morning inbox handoffs?
+                Want to see how AI Fusion Labs can tailor a live X Agent like this around your own rules, backend integrations, and 1–2 minute inbox handoffs?
               </p>
 
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">

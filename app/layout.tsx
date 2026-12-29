@@ -30,11 +30,11 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: 'AI Fusion Labs · X Agents — Live Voice & Video AI Studio',
   description:
-    'Working studio demonstrations of real-time voice and video X Agents with live on-screen workflows and structured same-night email handoffs.',
+    'Working studio demonstrations of real-time voice and video X Agents with live on-screen workflows, custom backend integrations, and structured email handoffs delivered within 1–2 minutes.',
   openGraph: {
     title: 'AI Fusion Labs · X Agents — Live Voice & Video AI Studio',
     description:
-      'Explore working studio demonstrations of real-time voice and video X Agents with live on-screen workflows and structured morning handoffs.',
+      'Explore live voice and video X Agents wired with custom backend modules, API/webhook triggers, and structured inbox handoffs delivered in 1–2 minutes.',
     siteName: 'AI Fusion Labs',
   },
 };
