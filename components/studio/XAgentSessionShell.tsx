@@ -78,6 +78,7 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
   const [mics, setMics] = useState<MicOption[]>([]);
   const [selectedMicId, setSelectedMicId] = useState<string>('');
   const [micLoopbackWarning, setMicLoopbackWarning] = useState<string | null>(null);
+  const [videoAspect, setVideoAspect] = useState<number | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const localPreviewRef = useRef<HTMLVideoElement | null>(null);
@@ -257,6 +258,7 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
 
     setCameraOn(false);
     setMuted(false);
+    setVideoAspect(null);
 
     if (reason !== 'unmount') {
       setSessionState(reason === 'error' ? 'standby' : 'ended');
@@ -685,8 +687,8 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
       <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
 
       {/* Top Studio Telemetry Header */}
-      <header className="relative z-30 flex items-center justify-between gap-3 border-b border-white/10 bg-[#0a1410]/90 px-4 py-3 backdrop-blur-xl sm:px-7">
-        <div className="flex min-w-0 items-center gap-3">
+      <header className="relative z-30 flex items-center justify-between gap-2 border-b border-white/10 bg-[#0a1410]/90 px-3 py-2.5 backdrop-blur-xl sm:gap-3 sm:px-6 sm:py-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <Link
             href="/#agents"
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white/80 transition-colors hover:border-white/35 hover:bg-white/10 hover:text-white"
@@ -696,7 +698,7 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
           </Link>
           <div className="min-w-0">
             <div className={`${styles.mono} flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#9be8ce]`}>
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#d55538]" />
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#d55538]" />
               <span className="truncate">AI Fusion Labs / {agent.displayName}</span>
             </div>
             <p className="truncate text-xs text-white/65 sm:text-[13px]">
@@ -705,15 +707,15 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2.5">
-          <span className={`${styles.mono} hidden rounded-[3px] border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/70 md:inline-flex`}>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className={`${styles.mono} hidden rounded-[3px] border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/70 lg:inline-flex`}>
             Independent Studio Demo
           </span>
 
           <div
             role="status"
             aria-live="polite"
-            className={`${styles.mono} inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-white/90`}
+            className={`${styles.mono} inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-white/90`}
           >
             <span
               aria-hidden="true"
@@ -740,7 +742,9 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
       {/* Main Cinema Stage + Optional Transcript / Notes Drawer */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Stage Canvas */}
-        <div className="relative flex min-w-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-28 pt-6 sm:px-8">
+        <div className={`relative flex min-w-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 sm:px-8 ${
+          sessionState === 'live' || sessionState === 'connecting' ? 'pb-24 pt-4' : 'pb-20 pt-6'
+        }`}>
           {/* Ambient radial glow */}
           <div
             aria-hidden="true"
@@ -751,10 +755,24 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
             }}
           />
 
-          {/* Live Video Element (always mounted so SDK attaches cleanly) */}
+          {/* Live Video Element (always mounted so SDK attaches cleanly; matches native stream aspect ratio with zero cropping) */}
           <div
-            className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[12px] border border-white/14 bg-[#050a08] shadow-[0_32px_90px_rgba(0,0,0,0.65)] transition-opacity duration-300 ${
-              sessionState === 'live' || sessionState === 'connecting' ? 'aspect-video max-h-[72vh] opacity-100' : 'pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0'
+            style={
+              sessionState === 'live' && videoAspect
+                ? {
+                    width: `min(100%, 1120px, calc((100dvh - 13.5rem) * ${videoAspect.toFixed(4)}))`,
+                    aspectRatio: String(videoAspect),
+                  }
+                : undefined
+            }
+            className={`relative z-10 flex items-center justify-center overflow-hidden rounded-[12px] border border-white/14 bg-[#050a08] shadow-[0_32px_90px_rgba(0,0,0,0.65)] transition-[opacity,width] duration-300 ${
+              sessionState === 'connecting'
+                ? 'aspect-[4/3] w-full max-w-3xl max-h-[calc(100dvh-13.5rem)] opacity-100'
+                : sessionState === 'live'
+                  ? videoAspect
+                    ? 'max-h-[calc(100dvh-13.5rem)] opacity-100'
+                    : 'aspect-[4/3] w-full max-w-4xl max-h-[calc(100dvh-13.5rem)] opacity-100'
+                  : 'pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0'
             }`}
           >
             <video
@@ -762,7 +780,19 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
               ref={videoRef}
               autoPlay
               playsInline
-              className="h-full w-full object-cover"
+              onLoadedMetadata={(e) => {
+                const v = e.currentTarget;
+                if (v.videoWidth > 0 && v.videoHeight > 0) {
+                  setVideoAspect(v.videoWidth / v.videoHeight);
+                }
+              }}
+              onResize={(e) => {
+                const v = e.currentTarget;
+                if (v.videoWidth > 0 && v.videoHeight > 0) {
+                  setVideoAspect(v.videoWidth / v.videoHeight);
+                }
+              }}
+              className="block h-full w-full object-contain"
             />
 
             {sessionState === 'connecting' && (
@@ -1099,9 +1129,9 @@ export default function XAgentSessionShell({ agent }: { agent: StudioShowcaseAge
         )}
       </div>
 
-      {/* Bottom Floating Studio Control Dock (Active Session) */}
+      {/* Bottom Floating Studio Control Dock (Active Session — positioned cleanly above the bottom AI notice bar) */}
       {(sessionState === 'live' || sessionState === 'connecting') && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-center px-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex items-center justify-center px-4 sm:bottom-5">
           <div className="pointer-events-auto relative inline-flex items-center gap-1.5 rounded-full border border-white/16 bg-[#0b1411]/88 p-1.5 text-white shadow-[0_18px_48px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:gap-2 sm:px-2.5 sm:py-2">
             {/* Mute / Unmute */}
             <button
